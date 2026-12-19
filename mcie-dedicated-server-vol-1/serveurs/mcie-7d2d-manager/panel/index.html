@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCIE 7D2D Manager</title>
+<style>
+:root{--bg:#0d0b0b;--panel:#171313;--panel2:#221b1b;--line:#352a2a;--text:#f1e9e6;--muted:#a89a96;--acc:#d9452b;--acc2:#ff7a52;--ok:#4cc472;--bad:#f2605a;--warn:#e0b040;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--acc2)}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;min-height:53px;background:rgba(23,19,19,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.4px;font-size:15px;display:flex;align-items:center;gap:8px}
+.logo .mark{width:40px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ff7a52,#8e1b10);display:grid;place-items:center;color:#fff3ee;font-size:10.5px;font-weight:900;letter-spacing:.5px}
+.logo small{color:var(--muted);font-weight:500;letter-spacing:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--ok);border-color:#285b3a}.pill.bad{color:var(--bad);border-color:#6b2c2c}.pill.warn{color:var(--warn);border-color:#665120}
+.spacer{flex:1}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 13px;font:inherit;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#5a4040}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:650}
+button.primary:hover{background:var(--acc2)}
+button.danger{color:var(--bad)}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 53px)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:12px 10px;position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto}
+nav input{margin-bottom:10px}
+nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;color:var(--muted);text-decoration:none;cursor:pointer;user-select:none}
+nav a:hover{background:var(--panel2);color:var(--text)}
+nav a.active{background:var(--panel2);color:var(--acc2);font-weight:650}
+nav a .ic{width:18px;text-align:center}
+nav .sep{height:1px;background:var(--line);margin:8px 4px}
+nav .ver{color:var(--muted);font-size:11.5px;padding:8px 10px}
+main{padding:0 0 90px}
+.hero{height:170px;background:url(assets/banner.jpg) center 70%/cover;position:relative;border-bottom:1px solid var(--line)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,11,11,0) 30%,rgba(13,11,11,.95))}
+.hero div{position:absolute;left:28px;bottom:16px;z-index:1}
+.hero h1{font-size:24px;margin:0;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.hero p{margin:2px 0 0;color:#e6d8ee;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.content{padding:22px 28px;max-width:1120px}
+h1.t{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.group h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+.row{display:grid;grid-template-columns:1fr 230px;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .lbl{font-weight:550}
+.row .help{color:var(--muted);font-size:12.5px}
+.row .key{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#7a6a66}
+.row.set .lbl::after{content:"  ●";color:var(--acc);font-size:10px;vertical-align:middle}
+.row.wide{grid-template-columns:1fr}
+input,select,textarea{background:#0a0808;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+input::placeholder{color:#7a6a66}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical}
+.sw{position:relative;display:inline-block;width:46px;height:26px}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#3d3030;border-radius:99px;transition:.15s;cursor:pointer}
+.sw span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::before{transform:translateX(20px)}
+.ctrl{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.ctrl .def{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.panel{display:none}.panel.show{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.card .big{font-size:24px;font-weight:750}
+.card .small{color:var(--muted);font-size:12.5px}
+.card .btns button{padding:6px 10px;font-size:13px}
+.bar{height:8px;background:#2e2424;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+pre.log{background:#0a0808;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:420px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all;margin:0}
+.notice{border:1px solid #5a4520;background:#2a2112;color:#f3d9a8;border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.notice.info{border-color:#3a3160;background:#1d1830;color:#d9d0f3}
+.notice.ok{border-color:#285b3a;background:#132619;color:#bfe9cc}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td input{min-width:70px}
+.mods .m{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+#toast div{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--acc);padding:10px 14px;border-radius:10px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast div.err{border-left-color:var(--bad)}#toast div.ok{border-left-color:var(--ok)}
+.dirty{display:none}.dirty.on{display:inline-block}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px}
+.calc label{font-size:12px;color:var(--muted)}
+.ramres{padding:0 16px 16px}
+.ramres .big{font-size:22px;font-weight:750}
+@media (max-width:820px){.layout{grid-template-columns:1fr}nav{position:static;height:auto}.row{grid-template-columns:1fr}.calc{grid-template-columns:1fr}.ctrl{justify-content:flex-start}}
+
+.rules .r{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
+.rules .r:last-child{border-bottom:0}
+.rules .ok{color:var(--ok)}.rules .ko{color:var(--bad)}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="mark">MCIE</div>7D2D Manager <small id="hdrSub"></small></div>
+  <span class="pill" id="srvPill">…</span>
+  <span class="pill" id="xpPill" title="Compatibilité cross-play consoles">…</span>
+  <span class="pill warn dirty" id="dirtyPill">Modifications non enregistrées</span>
+  <div class="spacer"></div>
+  <button onclick="importFile()" title="Importer serverconfig.xml">Importer</button>
+  <button onclick="exportFile()" title="Télécharger serverconfig.xml">Exporter</button>
+  <button class="online-only" onclick="save(false)">Enregistrer</button>
+  <button class="primary online-only" onclick="save(true)">Enregistrer et redémarrer</button>
+  <input type="file" id="fileIn" accept=".xml" hidden>
+  <input type="file" id="modIn" accept=".zip" hidden>
+</header>
+<div class="layout">
+<nav>
+  <input id="search" placeholder="🔍 Rechercher un réglage…" autocomplete="off">
+  <div id="navLinks"></div>
+  <div class="sep"></div>
+  <div class="ver" id="verInfo"></div>
+</nav>
+<main>
+  <div class="hero"><div><h1>MCIE 7D2D Manager</h1><p>Configuration simple et complète de votre serveur 7 Days to Die</p></div></div>
+  <div class="content" id="content"></div>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const lc=s=>String(s).toLowerCase();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ======================================================================
+   Modèle serverconfig.xml (commentaires et propriétés inconnues conservés)
+   ====================================================================== */
+const EMPTY='<?xml version="1.0"?>\n<ServerSettings>\n</ServerSettings>\n';
+let doc=parseXml(EMPTY);
+function parseXml(text){
+  const d=new DOMParser().parseFromString((text||'').trim()?text:EMPTY,'application/xml');
+  if(d.querySelector('parsererror')) throw new Error('XML invalide : '+d.querySelector('parsererror').textContent.split('\n')[0]);
+  if(d.documentElement.nodeName!=='ServerSettings') throw new Error('La racine doit être <ServerSettings>');
+  return d;
+}
+function serXml(){
+  let s=new XMLSerializer().serializeToString(doc);
+  if(!/^<\?xml/.test(s)) s='<?xml version="1.0"?>\n'+s;
+  return s.replace(/\r/g,'').replace(/\s*$/,'\n');
+}
+const props=()=>[...doc.documentElement.getElementsByTagName('property')];
+const findP=n=>props().find(e=>lc(e.getAttribute('name'))===lc(n));
+function getP(n){const p=findP(n);return p?p.getAttribute('value'):undefined;}
+function setP(n,v){
+  let p=findP(n);
+  if(v===null||v===undefined){ if(p){const prev=p.previousSibling; if(prev&&prev.nodeType===3&&!prev.textContent.trim()) prev.remove(); p.remove();} return; }
+  if(p){p.setAttribute('value',String(v));return;}
+  const root=doc.documentElement, last=root.lastChild;
+  p=doc.createElement('property');p.setAttribute('name',n);p.setAttribute('value',String(v));
+  if(last&&last.nodeType===3&&!last.textContent.trim()){ root.insertBefore(doc.createTextNode('\n\t'),last); root.insertBefore(p,last); }
+  else { root.appendChild(doc.createTextNode('\n\t')); root.appendChild(p); root.appendChild(doc.createTextNode('\n')); }
+}
+
+/* ======================================================================
+   Réglages
+   ====================================================================== */
+const F=[];
+const add=(tab,group,key,label,type,def,help,x={})=>F.push(Object.assign({tab,group,key,label,type,def,help},x));
+const num=(t,g,k,l,d,h,x)=>add(t,g,k,l,'number',d,h,x);
+const bool=(t,g,k,l,d,h,x)=>add(t,g,k,l,'bool',d,h,x);
+const txt=(t,g,k,l,d,h,x)=>add(t,g,k,l,'text',d,h,x);
+const sel=(t,g,k,l,d,opts,h,x)=>add(t,g,k,l,'select',d,h,Object.assign({opts},x));
+const SPEED=[['0','Marche'],['1','Trot'],['2','Course'],['3','Sprint'],['4','Cauchemar']];
+
+// --- Général
+txt('general','Identité','ServerName','Nom du serveur','My Game Host','Affiché dans la liste des serveurs.');
+txt('general','Identité','ServerDescription','Description','A 7 Days to Die server','');
+txt('general','Identité','ServerWebsiteURL','Site web','','Lien cliquable dans le navigateur de serveurs.');
+add('general','Identité','ServerLoginConfirmationText','Message à la connexion','textarea','','Message que le joueur doit accepter en se connectant (règles du serveur…).');
+num('general','Joueurs','ServerMaxPlayerCount','Joueurs maximum',8,'8 au maximum pour le cross-play consoles. Pensez à la RAM (tableau de bord).',{min:1,max:100,step:1,xp:[1,8]});
+num('general','Joueurs','ServerReservedSlots','Places réservées',0,'Places gardées pour les joueurs ayant la permission ci-dessous.',{min:0,step:1});
+num('general','Joueurs','ServerReservedSlotsPermission','Permission des places réservées',100,'',{step:1});
+num('general','Joueurs','ServerAdminSlots','Places administrateur',0,'Places en plus, réservées aux admins même si le serveur est plein.',{min:0,step:1});
+num('general','Joueurs','ServerAdminSlotsPermission','Permission des places admin',0,'',{step:1});
+add('general','Accès','ServerPassword','Mot de passe pour rejoindre','password','','Laisser vide pour un serveur public.');
+sel('general','Accès','ServerVisibility','Visibilité',2,[['2','Publique'],['1','Amis seulement'],['0','Non listée']],'');
+sel('general','Accès','Region','Région',  'NorthAmericaEast',[['Europe','Europe'],['NorthAmericaEast','Amérique du Nord Est'],['NorthAmericaWest','Amérique du Nord Ouest'],['CentralAmerica','Amérique centrale'],['SouthAmerica','Amérique du Sud'],['Russia','Russie'],['Asia','Asie'],['MiddleEast','Moyen-Orient'],['Africa','Afrique'],['Oceania','Océanie']],'');
+txt('general','Accès','Language','Langue annoncée','English','Ex. French. Sert au filtrage dans la liste des serveurs.');
+
+// --- Monde
+add('world','Monde','GameWorld','Monde','world','Navezgane','Navezgane (carte fixe), RWG (monde aléatoire généré au démarrage) ou un monde déjà généré.');
+txt('world','Monde','WorldGenSeed','Graine de génération (RWG)','asdf','Même graine + même taille = même monde.');
+sel('world','Monde','WorldGenSize','Taille du monde (RWG)',6144,[['6144','6144 (6K)'],['8192','8192 (8K)'],['10240','10240 (10K)']],'Plus grand = plus de RAM et de disque. 8K maximum pour le cross-play.',{xpMaxNum:8192});
+txt('world','Monde','GameName','Nom de la partie','My Game','Nom du dossier de sauvegarde. Le changer démarre une nouvelle partie.');
+sel('world','Monde','GameMode','Mode de jeu','GameModeSurvival',[['GameModeSurvival','Survie']],'');
+num('world','Monde','ServerMaxAllowedViewDistance','Distance d\'affichage max',12,'6 à 12. Plus bas = moins de RAM et de processeur.',{min:6,max:12,step:1});
+num('world','Monde','MaxChunkAge','Durée de vie des zones non visitées (jours)',-1,'-1 = jamais réinitialisées.',{step:1});
+num('world','Monde','SaveDataLimit','Limite de la sauvegarde (Mo)',-1,'-1 = sans limite.',{step:100});
+num('world','Temps','DayNightLength','Durée d\'une journée (minutes réelles)',60,'10 minimum pour le cross-play.',{min:10,step:5,xp:[10,1e9]});
+num('world','Temps','DayLightLength','Heures de jour (sur 24)',18,'',{min:0,max:24,step:1});
+bool('world','Temps','BiomeProgression','Progression par biome',true,'Les biomes dangereux imposent des conditions (version 2 et suivantes).');
+num('world','Temps','StormFreq','Fréquence des tempêtes (%)',100,'0 = aucune tempête (version 2 et suivantes).',{min:0,step:25});
+bool('world','Performances','DynamicMeshEnabled','Maillage dynamique',true,'Affiche les constructions au loin.');
+bool('world','Performances','DynamicMeshLandClaimOnly','Maillage seulement sur les bases',true,'');
+num('world','Performances','DynamicMeshLandClaimBuffer','Marge autour des bases (chunks)',3,'',{min:0,step:1});
+num('world','Performances','DynamicMeshMaxItemCache','Cache du maillage',3,'Plus haut = plus de RAM.',{min:1,step:1});
+num('world','Performances','MaxUncoveredMapChunksPerPlayer','Zones de carte découvertes par joueur',131072,'',{step:1024});
+bool('world','Performances','PersistentPlayerProfiles','Profils de joueur fixes',false,'Oblige chaque joueur à garder le même personnage.');
+
+// --- Difficulté & zombies
+sel('zombies','Difficulté','GameDifficulty','Difficulté',1,[['0','Charognard (très facile)'],['1','Aventurier'],['2','Nomade'],['3','Guerrier'],['4','Survivant'],['5','Démentiel']],'');
+num('zombies','Difficulté','XPMultiplier','Gain d\'expérience (%)',100,'25 à 300 pour le cross-play.',{min:0,step:25,xp:[25,300],rate:'xp'});
+num('zombies','Difficulté','BlockDamagePlayer','Dégâts des joueurs aux blocs (%)',100,'25 à 300 pour le cross-play.',{min:0,step:25,xp:[25,300]});
+num('zombies','Difficulté','BlockDamageAI','Dégâts des zombies aux blocs (%)',100,'25 minimum pour le cross-play.',{min:0,step:25,xp:[25,1e9]});
+num('zombies','Difficulté','BlockDamageAIBM','Dégâts aux blocs pendant la lune de sang (%)',100,'25 minimum pour le cross-play.',{min:0,step:25,xp:[25,1e9]});
+bool('zombies','Zombies','EnemySpawnMode','Apparition des zombies',true,'');
+sel('zombies','Zombies','EnemyDifficulty','Type de zombies',0,[['0','Normaux'],['1','Sauvages (féroces)']],'');
+sel('zombies','Zombies','ZombieFeralSense','Odorat/ouïe féroces',0,[['0','Désactivé'],['1','Le jour'],['2','La nuit'],['3','Toujours']],'');
+sel('zombies','Zombies','ZombieMove','Vitesse le jour',0,SPEED,'');
+sel('zombies','Zombies','ZombieMoveNight','Vitesse la nuit',3,SPEED,'');
+sel('zombies','Zombies','ZombieFeralMove','Vitesse des zombies féroces',3,SPEED,'');
+sel('zombies','Zombies','ZombieBMMove','Vitesse pendant la lune de sang',3,SPEED,'');
+num('zombies','Zombies','MaxSpawnedZombies','Zombies max sur la carte',64,'Fort impact sur le processeur et la RAM.',{min:1,step:4});
+num('zombies','Zombies','MaxSpawnedAnimals','Animaux max sur la carte',50,'',{min:0,step:5});
+num('zombies','Lune de sang','BloodMoonFrequency','Fréquence (jours)',7,'0 = jamais.',{min:0,step:1});
+num('zombies','Lune de sang','BloodMoonRange','Variation aléatoire (jours)',0,'',{min:0,step:1});
+num('zombies','Lune de sang','BloodMoonWarning','Heure d\'alerte',8,'-1 = pas d\'alerte.',{min:-1,max:23,step:1});
+num('zombies','Lune de sang','BloodMoonEnemyCount','Zombies par joueur',8,'4 à 64 pour le cross-play. Fort impact sur le processeur.',{min:0,max:64,step:2,xp:[4,64]});
+num('zombies','Butin','LootAbundance','Quantité de butin (%)',100,'200 maximum pour le cross-play.',{min:0,step:25,xp:[0,200],rate:'loot'});
+num('zombies','Butin','LootRespawnDays','Réapparition du butin (jours)',7,'5 minimum pour le cross-play.',{min:0,step:1,xp:[5,1e9]});
+num('zombies','Butin','AirDropFrequency','Largages (heures de jeu)',72,'24 minimum pour le cross-play. 0 = aucun.',{min:0,step:24,xp:[24,1e9]});
+bool('zombies','Butin','AirDropMarker','Marqueur des largages',true,'');
+num('zombies','Butin','JarRefund','Bocaux rendus après consommation (%)',0,'',{min:0,max:100,step:10});
+
+// --- Joueurs & PvP
+sel('players','Mort','DeathPenalty','Pénalité de mort',1,[['0','Aucune'],['1','Perte d\'XP (classique)'],['2','Blessé'],['3','Mort définitive']],'');
+sel('players','Mort','DropOnDeath','Objets perdus à la mort',1,[['0','Rien'],['1','Tout'],['2','Ceinture seulement'],['3','Sac seulement'],['4','Tout est détruit']],'');
+sel('players','Mort','DropOnQuit','Objets perdus en quittant',0,[['0','Rien'],['1','Tout'],['2','Ceinture seulement'],['3','Sac seulement']],'');
+num('players','Mort','BedrollDeadZoneSize','Zone sans zombie autour du sac de couchage',15,'',{min:0,step:1});
+num('players','Mort','BedrollExpiryTime','Expiration du sac de couchage (jours réels)',45,'',{min:0,step:1});
+sel('players','PvP','PlayerKillingMode','Joueur contre joueur',3,[['0','Interdit'],['1','Seulement les alliés'],['2','Seulement les inconnus'],['3','Tout le monde']],'');
+num('players','PvP','PartySharedKillRange','Partage d\'XP en groupe (mètres)',100,'',{min:0,step:10});
+num('players','Protection','PlayerSafeZoneLevel','Zone protégée jusqu\'au niveau',5,'Pas de zombie autour du joueur tant qu\'il est sous ce niveau.',{min:0,step:1});
+num('players','Protection','PlayerSafeZoneHours','Durée de la zone protégée (heures de jeu)',5,'',{min:0,step:1});
+bool('players','Protection','BuildCreate','Mode création (triche)',false,'Objets illimités pour tout le monde.');
+num('players','Quêtes','QuestProgressionDailyLimit','Quêtes faisant progresser le niveau de trader par jour',4,'',{min:0,step:1});
+
+// --- Bases
+num('claims','Blocs de revendication','LandClaimCount','Revendications max par joueur',5,'',{min:0,step:1});
+num('claims','Blocs de revendication','LandClaimSize','Taille de la zone protégée (blocs)',41,'',{min:1,step:2});
+num('claims','Blocs de revendication','LandClaimDeadZone','Distance entre deux revendications',30,'',{min:0,step:1});
+num('claims','Blocs de revendication','LandClaimExpiryTime','Expiration (jours réels sans connexion)',7,'',{min:0,step:1});
+sel('claims','Blocs de revendication','LandClaimDecayMode','Affaiblissement',0,[['0','Lent (linéaire)'],['1','Rapide (exponentiel)'],['2','Aucun jusqu\'à expiration']],'');
+num('claims','Blocs de revendication','LandClaimOnlineDurabilityModifier','Solidité, propriétaire connecté',4,'0 = indestructible.',{min:0,step:1});
+num('claims','Blocs de revendication','LandClaimOfflineDurabilityModifier','Solidité, propriétaire absent',4,'0 = indestructible.',{min:0,step:1});
+num('claims','Blocs de revendication','LandClaimOfflineDelay','Délai avant la protection hors ligne (minutes)',0,'',{min:0,step:1});
+
+// --- Réseau & administration
+num('admin','Réseau','ServerPort','Port du jeu',26900,'TCP et UDP, plus les ports UDP suivants (+1 à +3).',{min:1024,max:65000,step:1});
+txt('admin','Réseau','ServerDisabledNetworkProtocols','Protocoles réseau désactivés','SteamNetworking','Laisser SteamNetworking pour un serveur dédié.');
+num('admin','Réseau','ServerMaxWorldTransferSpeedKiBs','Débit max d\'envoi du monde (Kio/s)',512,'',{min:64,step:64});
+bool('admin','Sécurité','EACEnabled','Anti-triche EasyAntiCheat',true,'Obligatoire pour le cross-play. La plupart des mods demandent de le désactiver.',{xpBool:true});
+bool('admin','Sécurité','ServerAllowCrossplay','Cross-play consoles (PS5 / Xbox Series)',false,'Voir l\'onglet Cross-play pour toutes les conditions.',{xpBool:true});
+bool('admin','Sécurité','IgnoreEOSSanctions','Ignorer les sanctions EOS',false,'Doit rester désactivé pour le cross-play.',{xpBool:false});
+num('admin','Sécurité','HideCommandExecutionLog','Masquer les commandes dans le journal',0,'0 = tout afficher, 3 = tout masquer.',{min:0,max:3,step:1});
+bool('admin','Console telnet','TelnetEnabled','Console telnet',true,'Indispensable pour la console du panneau et l\'arrêt propre.');
+num('admin','Console telnet','TelnetPort','Port telnet',8081,'Ne l\'ouvrez pas sur Internet.',{step:1});
+add('admin','Console telnet','TelnetPassword','Mot de passe telnet','password','','Vide = connexion possible uniquement depuis la machine elle-même.');
+num('admin','Console telnet','TelnetFailedLoginLimit','Tentatives avant blocage',10,'',{min:1,step:1});
+num('admin','Console telnet','TelnetFailedLoginsBlocktime','Durée du blocage (s)',10,'',{min:1,step:1});
+bool('admin','Tableau de bord du jeu','WebDashboardEnabled','Tableau de bord web intégré au jeu',false,'Carte en direct, joueurs… (en plus de ce panneau).');
+num('admin','Tableau de bord du jeu','WebDashboardPort','Port du tableau de bord du jeu',8080,'',{step:1});
+txt('admin','Tableau de bord du jeu','WebDashboardUrl','Adresse publique du tableau de bord','','Seulement derrière un proxy inverse.');
+bool('admin','Tableau de bord du jeu','EnableMapRendering','Rendu de la carte',false,'Nécessaire pour la carte du tableau de bord du jeu. Utilise du processeur.');
+txt('admin','Fichiers','AdminFileName','Fichier des administrateurs','serveradmin.xml','Situé dans le dossier des sauvegardes.');
+
+const TABS=[['dashboard','📊','Tableau de bord'],['general','⚙️','Général'],['world','🗺️','Monde'],['zombies','🧟','Difficulté & zombies'],
+  ['players','🧍','Joueurs & PvP'],['claims','🏠','Bases'],['admin','🔐','Réseau & admin'],['crossplay','🎮','Cross-play'],
+  ['mods','🧩','Mods'],['launch','🚀','Lancement'],['files','📄','Fichier XML'],['console','💬','Console'],['logs','📜','Journaux']];
+const TITLES={general:['Général','Nom, description, places et accès.'],world:['Monde','Carte, taille du monde, temps et performances.'],
+  zombies:['Difficulté & zombies','Difficulté, zombies, lune de sang et butin.'],players:['Joueurs & PvP','Mort, PvP et protection des débutants.'],
+  claims:['Bases','Blocs de revendication (protection des constructions).'],admin:['Réseau & administration','Ports, anti-triche, console telnet et tableau de bord du jeu.'],
+  crossplay:['Cross-play','Conditions pour accueillir les joueurs PS5 et Xbox Series X|S.'],mods:['Mods','Mods installés dans le dossier Mods du serveur.'],
+  launch:['Lancement','Version du jeu et paramètres de démarrage.'],files:['Fichier serverconfig.xml','Édition directe. Les changements sont repris dans les autres onglets.'],
+  console:['Console','Commandes administrateur (telnet) envoyées au serveur en marche.'],logs:['Journaux','Journal du jeu, du service et des mises à jour.']};
+const WORLDS=[['Navezgane','Navezgane (carte fixe, 6K)',4],['RWG:6144','Monde aléatoire 6K',4],['RWG:8192','Monde aléatoire 8K',5],['RWG:10240','Monde aléatoire 10K',6]];
+
+/* ======================================================================
+   État
+   ====================================================================== */
+let online=false,status=null,dirty=false,curTab='dashboard',launch={branch:'',extra:''},worlds=['Navezgane','RWG'],mods=[];
+function toast(m,k=''){const d=document.createElement('div');d.className=k;d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),k==='err'?9000:4500);}
+function setDirty(v){dirty=v;$('#dirtyPill').classList.toggle('on',v);updateXp();}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+async function api(path,body){
+  const opt=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-MCIE-Panel':'1'},body:JSON.stringify(body)};
+  const r=await fetch(path,opt);let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok) throw new Error(j.error||('Erreur '+r.status)); return j;
+}
+
+/* ======================================================================
+   Rendu des champs
+   ====================================================================== */
+function inputFor(f,i){
+  const v=getP(f.key);
+  if(f.type==='bool'){const on=v===undefined?!!f.def:lc(v)==='true';return `<div class="ctrl"><label class="sw"><input type="checkbox" data-i="${i}" ${on?'checked':''}><span></span></label></div>`;}
+  if(f.type==='textarea') return `<textarea data-i="${i}" rows="3" placeholder="(vide)">${esc(v||'')}</textarea>`;
+  if(f.type==='select'){
+    const cur=v===undefined?String(f.def):v; const known=f.opts.some(o=>o[0]===cur);
+    return `<div class="ctrl"><select data-i="${i}">${f.opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?'selected':''}>${esc(o[1])}</option>`).join('')}${known?'':`<option value="${esc(cur)}" selected>${esc(cur)}</option>`}</select></div>`;
+  }
+  if(f.type==='world'){
+    return `<div class="ctrl"><input list="worldList" data-i="${i}" value="${esc(v??'')}" placeholder="défaut : ${esc(f.def)}"><datalist id="worldList">${worlds.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></div>`;
+  }
+  const t=f.type==='password'?'password':(f.type==='number'?'number':'text');
+  const ph=f.def===null||f.def===undefined||f.def===''?'(vide)':'défaut : '+f.def;
+  const ex=f.type==='number'?` step="${f.step??'any'}" ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''}`:'';
+  const eye=f.type==='password'?`<button class="ghost" type="button" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password'">👁</button>`:'';
+  return `<div class="ctrl"><input type="${t}" data-i="${i}" value="${esc(v??'')}" placeholder="${esc(ph)}"${ex} autocomplete="off">${eye}</div>`;
+}
+function rowHtml(f,i){
+  const set=getP(f.key)!==undefined, wide=f.type==='textarea';
+  const xp=(f.xp||f.xpBool!==undefined||f.xpMaxNum)?'<span class="tag">cross-play</span>':'';
+  return `<div class="row${set?' set':''}${wide?' wide':''}" data-row="${i}" data-s="${esc(lc(f.label+' '+f.key+' '+f.help))}">
+   <div><div class="lbl">${esc(f.label)}${xp}</div>${f.help?`<div class="help">${esc(f.help)}</div>`:''}<div class="key">serverconfig.xml › ${esc(f.key)}</div></div>${inputFor(f,i)}</div>`;
+}
+function groupsHtml(tab){
+  const groups=[...new Set(F.filter(f=>f.tab===tab).map(f=>f.group))];
+  return groups.map(g=>`<div class="group" data-g><h2>${esc(g)}</h2>${F.map((f,i)=>f.tab===tab&&f.group===g?rowHtml(f,i):'').join('')}</div>`).join('');
+}
+const head=t=>`<h1 class="t">${TITLES[t][0]}</h1><p class="sub">${TITLES[t][1]}</p>`;
+
+function render(){
+  $('#navLinks').innerHTML=TABS.map(([id,ic,l])=>`<a data-tab="${id}" class="${id===curTab?'active':''}"><span class="ic">${ic}</span>${l}</a>`).join('');
+  const c=[`<section class="panel" id="p-dashboard">${dashboardHtml()}</section>`];
+  for(const id of ['general','world','players','claims','admin']) c.push(`<section class="panel" data-fields id="p-${id}">${head(id)}${groupsHtml(id)}</section>`);
+  c.push(`<section class="panel" data-fields id="p-zombies">${head('zombies')}<div class="presets"><span class="sub" style="margin:6px 4px 0 0">Préréglages XP et butin :</span>
+    ${[100,150,200,300].map(x=>`<button onclick="preset(${x})">${x} %</button>`).join('')}</div>${groupsHtml('zombies')}</section>`);
+  c.push(`<section class="panel" id="p-crossplay">${head('crossplay')}<div id="xpBox"></div></section>`);
+  c.push(`<section class="panel" id="p-mods">${head('mods')}${modsHtml()}</section>`);
+  c.push(`<section class="panel" id="p-launch">${head('launch')}${launchHtml()}</section>`);
+  c.push(`<section class="panel" id="p-files">${head('files')}${filesHtml()}</section>`);
+  c.push(`<section class="panel" id="p-console">${head('console')}${consoleHtml()}</section>`);
+  c.push(`<section class="panel" id="p-logs">${head('logs')}${logsHtml()}</section>`);
+  $('#content').innerHTML=c.join('');
+  showTab(curTab);
+  document.querySelectorAll('.online-only').forEach(b=>b.disabled=!online);
+  updateXp();
+}
+function showTab(id){
+  curTab=id;$('#search').value='';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.tab===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id==='p-'+id));
+  document.querySelectorAll('[data-row],[data-g]').forEach(e=>e.style.display='');
+  if(id==='files') fillFiles();
+  if(id==='logs') loadLogs();
+  if(id==='mods') loadMods();
+  if(id==='crossplay') renderXp();
+  if(id==='dashboard') updateCalc();
+  window.scrollTo({top:0});
+}
+$('#navLinks').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a)showTab(a.dataset.tab);});
+$('#search').addEventListener('input',e=>{
+  const q=lc(e.target.value.trim()); if(!q){showTab(curTab);return;}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.hasAttribute('data-fields')));
+  document.querySelectorAll('[data-row]').forEach(r=>r.style.display=r.dataset.s.includes(q)?'':'none');
+  document.querySelectorAll('[data-g]').forEach(g=>g.style.display=[...g.querySelectorAll('[data-row]')].some(r=>r.style.display!=='none')?'':'none');
+  document.querySelectorAll('.panel[data-fields]').forEach(p=>p.classList.toggle('show',[...p.querySelectorAll('[data-g]')].some(g=>g.style.display!=='none')));
+});
+document.addEventListener('change',e=>{
+  const el=e.target; if(!el.dataset||el.dataset.i===undefined) return;
+  const f=F[+el.dataset.i]; let v;
+  if(f.type==='bool') v=el.checked?'true':'false';
+  else { v=el.value.trim(); if(v===''&&f.type!=='password'&&f.type!=='text'&&f.type!=='textarea') v=null; }
+  setP(f.key,v);
+  const row=el.closest('[data-row]'); if(row) row.classList.toggle('set',v!==null);
+  setDirty(true);
+  if(['ServerMaxPlayerCount','GameWorld','WorldGenSize'].includes(f.key)){ delete $('#cWorld')?.dataset.user; delete $('#cPlayers')?.dataset.user; updateCalc(); }
+});
+function preset(x){setP('XPMultiplier',x);setP('LootAbundance',Math.min(x,200));setDirty(true);render();showTab('zombies');toast(`XP ${x} %, butin ${Math.min(x,200)} %`,'ok');}
+
+/* ======================================================================
+   Cross-play consoles
+   ====================================================================== */
+function num0(k,d){const v=getP(k);return v===undefined||v===''?d:+v;}
+function xpRules(){
+  const R=[];
+  const b=(k,d)=>{const v=getP(k);return v===undefined?d:lc(v)==='true';};
+  R.push({ok:b('ServerAllowCrossplay',false),t:'Cross-play activé',fix:()=>setP('ServerAllowCrossplay','true')});
+  R.push({ok:b('EACEnabled',true),t:'Anti-triche EasyAntiCheat activé',fix:()=>setP('EACEnabled','true')});
+  R.push({ok:!b('IgnoreEOSSanctions',false),t:'Sanctions EOS respectées (IgnoreEOSSanctions désactivé)',fix:()=>setP('IgnoreEOSSanctions','false')});
+  for(const f of F){
+    if(!f.xp) continue;
+    const v=num0(f.key,f.def), [mn,mx]=f.xp, ok=v>=mn&&v<=mx;
+    R.push({ok,t:`${f.label} : ${v}`+(mx>=1e9?` (minimum ${mn})`:mn<=0?` (maximum ${mx})`:` (entre ${mn} et ${mx})`),fix:()=>setP(f.key,Math.min(Math.max(v,mn),mx))});
+  }
+  const gw=getP('GameWorld')||'Navezgane', ws=num0('WorldGenSize',6144);
+  R.push({ok:lc(gw)!=='rwg'||ws<=8192,t:`Taille du monde : ${lc(gw)==='rwg'?ws:'Navezgane (6K)'} (8192 maximum)`,fix:()=>setP('WorldGenSize',8192)});
+  const active=mods.filter(m=>m.enabled).length;
+  R.push({ok:active===0,t:online?`Aucun mod actif (${active} actif${active>1?'s':''})`:'Aucun mod sur le serveur (vérifiable une fois le panneau installé)',fix:null,manual:'Désactivez les mods dans l\'onglet Mods.'});
+  return R;
+}
+function updateXp(){
+  const R=xpRules(), bad=R.filter(r=>!r.ok).length, on=lc(getP('ServerAllowCrossplay')||'false')==='true';
+  const p=$('#xpPill'); if(!p) return;
+  if(!on){p.textContent='Consoles : non';p.className='pill';}
+  else if(bad===0){p.textContent='Consoles : compatible ✔';p.className='pill ok';}
+  else {p.textContent=`Consoles : ${bad} problème${bad>1?'s':''}`;p.className='pill bad';}
+  if(curTab==='crossplay') renderXp();
+}
+function renderXp(){
+  const R=xpRules(), bad=R.filter(r=>!r.ok);
+  $('#xpBox').innerHTML=`
+  <div class="notice ${bad.length?'':'ok'}">${bad.length?`<b>${bad.length} condition${bad.length>1?'s':''} non remplie${bad.length>1?'s':''}</b> : les joueurs PS5 et Xbox ne verront pas le serveur. Les joueurs PC peuvent toujours se connecter.`:'<b>Le serveur respecte toutes les conditions du cross-play</b> : PC (Steam), PS5 et Xbox Series X|S peuvent jouer ensemble.'}</div>
+  <div class="group rules"><h2>Conditions</h2>${R.map(r=>`<div class="r"><span class="${r.ok?'ok':'ko'}">${r.ok?'✔':'✖'}</span><span>${esc(r.t)}</span><span>${r.ok?'':r.fix?'':`<span class="help">${esc(r.manual||'')}</span>`}</span></div>`).join('')}</div>
+  <div class="btns" style="margin-bottom:16px"><button class="primary" onclick="fixXp()">Appliquer les réglages cross-play</button>
+  <button onclick="setP('ServerAllowCrossplay','false');setDirty(true);render();showTab('crossplay')">Désactiver le cross-play</button></div>
+  <div class="notice info"><b>Plateformes</b><br>✔ PC Steam · ✔ PlayStation 5 · ✔ Xbox Series X|S (si toutes les conditions sont remplies)<br>
+  ✖ PS4 et Xbox One (anciennes versions du jeu, sans cross-play) · ✖ Nintendo Switch (le jeu n'existe pas sur Switch)<br><br>
+  Avec le cross-play, le serveur est limité à <b>8 joueurs</b> et ne peut pas utiliser de mods. Les joueurs consoles rejoignent le serveur par le navigateur de serveurs du jeu, en cherchant son nom.</div>`;
+}
+function fixXp(){for(const r of xpRules()) if(!r.ok&&r.fix) r.fix(); setDirty(true); render(); showTab('crossplay'); toast('Réglages cross-play appliqués. Pensez à désactiver les mods.','ok');}
+
+/* ======================================================================
+   Mods
+   ====================================================================== */
+function modsHtml(){
+  if(!online) return `<div class="notice">La gestion des mods est disponible lorsque le panneau est installé sur le serveur.</div>`;
+  return `<div class="btns" style="margin-bottom:12px"><button class="primary" onclick="$('#modIn').click()">⬆ Installer un mod (.zip)</button><button onclick="loadMods()">↻ Actualiser</button></div>
+  <div class="group"><h2>Mods installés</h2><div id="modList"><div class="row wide"><span class="help">Chargement…</span></div></div></div>
+  <div class="notice info">Un mod est un dossier contenant un fichier <span class="mono">ModInfo.xml</span>. Les mods sont téléchargés aussi par les joueurs PC qui se connectent (sauf mods « côté serveur »). La plupart des mods demandent de désactiver EasyAntiCheat, et <b>aucun mod n'est compatible avec le cross-play consoles</b>. Comptez 200 Mo à 6 Go de RAM en plus selon le mod (les gros mods complets comme Darkness Falls sont les plus lourds).</div>`;
+}
+async function loadMods(){
+  if(!online) return;
+  try{const j=await api('/api/mods');mods=j.mods;updateXp();
+    const el=$('#modList'); if(!el) return;
+    el.innerHTML=mods.length?mods.map(m=>`<div class="row"><div><div class="lbl">${esc(m.name)} ${m.enabled?'<span class="tag" style="color:var(--ok)">actif</span>':'<span class="tag">désactivé</span>'}</div>
+      <div class="help">${esc([m.version&&'v'+m.version,m.author].filter(Boolean).join(' · '))}${m.description?' — '+esc(m.description):''}</div><div class="key">${esc(m.folder)}</div></div>
+      <div class="ctrl"><button onclick="modDo('${m.enabled?'disable':'enable'}','${esc(m.folder)}')">${m.enabled?'Désactiver':'Activer'}</button><button class="danger" onclick="if(confirm('Supprimer définitivement ce mod ?'))modDo('delete','${esc(m.folder)}')">✕</button></div></div>`).join('')
+      :'<div class="row wide"><span class="help">Aucun mod installé.</span></div>';
+  }catch(e){toast(e.message,'err');}
+}
+async function modDo(action,folder){try{const r=await api('/api/mods',{action,folder});toast(r.message,'ok');loadMods();}catch(e){toast(e.message,'err');}}
+$('#modIn').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(f.size>100*1024*1024){toast('Archive trop volumineuse (100 Mo maximum)','err');return;}
+  toast('Envoi de '+f.name+'…');
+  const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.readAsDataURL(f);});
+  try{const r=await api('/api/mods',{action:'upload',data:b64});toast(r.message,'ok');loadMods();}catch(err){toast(err.message,'err');}
+});
+
+/* ======================================================================
+   Lancement
+   ====================================================================== */
+function launchHtml(){
+  const br=launch.branch||'';
+  return `<div class="group"><h2>Version du jeu</h2>
+   <div class="row"><div><div class="lbl">Branche Steam</div><div class="help">« Stable » pour la version publique. Les joueurs doivent avoir exactement la même version que le serveur. Changer de branche demande une mise à jour (tableau de bord).</div></div>
+   <div class="ctrl"><select id="lBranch"><option value="" ${br===''?'selected':''}>Stable (recommandé)</option><option value="latest_experimental" ${br==='latest_experimental'?'selected':''}>Expérimentale (latest_experimental)</option>${br&&br!=='latest_experimental'?`<option value="${esc(br)}" selected>${esc(br)}</option>`:''}<option value="__custom">Autre branche…</option></select></div></div>
+   <div class="row"><div><div class="lbl">Paramètres supplémentaires</div><div class="help">Ajoutés à la commande de démarrage.</div></div><div class="ctrl"><input id="lExtra" value="${esc(launch.extra||'')}" placeholder="(aucun)"></div></div>
+   ${online?`<div class="row wide"><div class="btns"><button class="primary" onclick="saveLaunch()">Enregistrer le lancement</button></div></div>`:''}</div>
+   <div class="group"><h2>Ports à ouvrir</h2><div class="row wide"><div class="help" id="portsHelp"></div></div></div>`;
+}
+function portsText(){
+  const p=+(getP('ServerPort')||26900);
+  return `Redirigez vers ce serveur, sur votre box : <b>${p}/TCP</b> et <b>${p}/UDP</b>, plus <b>${p+1}-${p+3}/UDP</b>.<br>
+  À garder fermés côté Internet : ${getP('TelnetPort')||8081}/TCP (telnet), ${getP('WebDashboardPort')||8080}/TCP (tableau de bord du jeu) et le port de ce panneau.`;
+}
+document.addEventListener('change',e=>{if(e.target.id==='lBranch'&&e.target.value==='__custom'){const b=prompt('Nom de la branche Steam :');if(b){const o=document.createElement('option');o.value=b;o.textContent=b;e.target.prepend(o);e.target.value=b;}else e.target.value='';}});
+async function saveLaunch(){
+  launch={branch:$('#lBranch').value,extra:$('#lExtra').value};
+  try{const r=await api('/api/launch',launch);toast(r.message+'. Cliquez sur « Mettre à jour » si vous avez changé de branche.','ok');}catch(e){toast(e.message,'err');}
+}
+
+/* ======================================================================
+   Fichier XML
+   ====================================================================== */
+function filesHtml(){
+  return `<div class="group"><h2>serverconfig.xml</h2><div class="row wide"><textarea id="rawXml" rows="30" spellcheck="false"></textarea></div></div>
+  ${online?`<div class="group"><h2>Copies de sécurité</h2><div class="row wide"><div class="help">Une copie est faite avant chaque enregistrement (40 dernières conservées).</div>
+  <div class="btns" style="margin-top:8px"><select id="bkSel" style="max-width:260px"></select><button onclick="restoreBackup()">Charger cette copie</button></div></div></div>`:''}`;
+}
+function fillFiles(){
+  $('#rawXml').value=serXml();
+  if(online) api('/api/backups').then(j=>{$('#bkSel').innerHTML=j.backups.length?j.backups.map(b=>`<option>${b}</option>`).join(''):'<option value="">Aucune copie</option>';}).catch(()=>{});
+}
+function syncRaw(){ if(curTab==='files'){ doc=parseXml($('#rawXml').value); } }
+document.addEventListener('change',e=>{if(e.target.id==='rawXml'){try{doc=parseXml(e.target.value);setDirty(true);}catch(err){toast(err.message,'err');}}});
+async function restoreBackup(){const n=$('#bkSel').value;if(!n)return;
+  try{const j=await api('/api/backups/restore',{name:n});doc=parseXml(j.xml);setDirty(true);render();showTab('files');toast('Copie chargée. Cliquez sur « Enregistrer » pour l\'appliquer.','ok');}catch(e){toast(e.message,'err');}}
+
+/* ======================================================================
+   Console telnet
+   ====================================================================== */
+function consoleHtml(){
+  if(!online) return `<div class="notice">La console est disponible lorsque le panneau est installé sur le serveur.</div>`;
+  return `<div class="group"><h2>Actions rapides</h2><div class="row wide"><div class="btns">
+    <button onclick="cmd('saveworld')">💾 Sauvegarder le monde</button><button onclick="cmd('lp')">👥 Joueurs connectés</button>
+    <button onclick="cmd('gt')">🕒 Jour et heure</button><button onclick="cmd('mem')">🧠 Mémoire du jeu</button>
+    <button onclick="ask('Message à tous les joueurs :',m=>'say &quot;'+m.replace(/&quot;/g,'')+'&quot;')">📢 Message à tous</button>
+    <button onclick="ask('ID Steam/EOS ou nom du joueur à rendre administrateur :',m=>'admin add '+m+' 0')">⭐ Ajouter un admin</button>
+    <button onclick="ask('Nom ou ID du joueur à expulser :',m=>'kick '+m)">🚪 Expulser</button>
+    <button class="danger" onclick="ask('Nom ou ID du joueur à bannir (durée : 10 ans) :',m=>'ban add '+m+' 10 years')">⛔ Bannir</button>
+  </div></div></div>
+  <div class="group"><h2>Commande</h2><div class="row wide"><div class="btns" style="flex-wrap:nowrap"><input id="cmdIn" placeholder="ex. settime 7 22 0   ·   help pour la liste" onkeydown="if(event.key==='Enter')cmd(this.value)"><button class="primary" onclick="cmd($('#cmdIn').value)">Envoyer</button></div></div>
+  <div class="row wide"><pre class="log" id="cmdOut">Prêt.</pre></div></div>`;
+}
+function ask(q,build){const m=prompt(q);if(m&&m.trim())cmd(build(m.trim()).replace(/&quot;/g,'"'));}
+async function cmd(c){c=(c||'').trim();if(!c)return;const o=$('#cmdOut');o.textContent='> '+c+'\n…';
+  try{const j=await api('/api/console',{command:c});o.textContent='> '+c+'\n'+(j.output||'(aucune réponse)');}catch(e){o.textContent='> '+c+'\nErreur : '+e.message;}}
+
+/* ======================================================================
+   Journaux
+   ====================================================================== */
+function logsHtml(){
+  if(!online) return `<div class="notice">Les journaux sont disponibles lorsque le panneau est installé sur le serveur.</div>`;
+  return `<div class="btns" style="margin-bottom:12px"><button onclick="loadLogs()">↻ Actualiser</button></div>
+  <div class="group"><h2>Jeu (output_log.txt)</h2><div class="row wide"><pre class="log" id="logGame">…</pre></div></div>
+  <div class="group"><h2>Service système</h2><div class="row wide"><pre class="log" id="logJournal">…</pre></div></div>
+  <div class="group"><h2>Dernière mise à jour SteamCMD</h2><div class="row wide"><pre class="log" id="logUpdate">…</pre></div></div>`;
+}
+async function loadLogs(){if(!online)return;try{const j=await api('/api/logs');
+  $('#logGame').textContent=j.game||'(vide)';$('#logJournal').textContent=j.journal||'(vide)';$('#logUpdate').textContent=j.update||'(aucune mise à jour)';
+  for(const id of ['#logGame','#logJournal','#logUpdate']){const e=$(id);e.scrollTop=e.scrollHeight;}}catch(e){toast(e.message,'err');}}
+
+/* ======================================================================
+   Tableau de bord & calculateur de RAM
+   ====================================================================== */
+const GB=1024**3;
+const stdRam=g=>[4,8,12,16,24,32,48,64,96,128].find(x=>x>=g)||Math.ceil(g);
+function ramNeeds(worldKey,players,nmods){
+  const w=WORLDS.find(x=>x[0]===worldKey)||WORLDS[0];
+  const min=w[2]+players*0.2+1+nmods*0.25;
+  const rec=Math.max(8,(w[2]+players*0.4+1+nmods*0.25)*1.25);
+  return {base:w[2],min,rec};
+}
+function currentWorldKey(){const gw=lc(getP('GameWorld')||'Navezgane');if(gw==='rwg'){const s=getP('WorldGenSize')||'6144';return 'RWG:'+(['6144','8192','10240'].includes(s)?s:'10240');}return gw==='navezgane'?'Navezgane':'RWG:8192';}
+function dashboardHtml(){
+  return `<h1 class="t">Tableau de bord</h1><p class="sub">${online?'État du serveur et ressources de la machine.':'Mode hors ligne : importez votre serverconfig.xml, modifiez-le puis exportez-le.'}</p>
+  ${online?'':`<div class="notice info">Ce panneau fonctionne ici sans serveur : <b>Importer</b> charge votre <span class="mono">serverconfig.xml</span>, <b>Exporter</b> télécharge le fichier modifié. Installé sur le serveur (ISO MCIE ou <span class="mono">install.sh</span>), il enregistre directement et pilote le serveur.</div>`}
+  ${online?`<div class="cards">
+    <div class="card"><h3>Serveur 7 Days to Die</h3><div class="big" id="dState">…</div><div class="small" id="dInst"></div>
+      <div class="btns" style="margin-top:10px"><button class="primary" onclick="srv('start')">▶ Démarrer</button><button onclick="srv('restart')">↻ Redémarrer</button><button class="danger" onclick="srv('stop')">■ Arrêter</button></div></div>
+    <div class="card"><h3>Mémoire (RAM)</h3><div class="big" id="dRam">…</div><div class="bar"><i id="dRamBar"></i></div><div class="small" id="dRamTxt"></div></div>
+    <div class="card"><h3>Disque</h3><div class="big" id="dDisk">…</div><div class="bar"><i id="dDiskBar"></i></div><div class="small">Les sauvegardes grossissent avec le temps : gardez au moins 20 Go libres.</div></div>
+    <div class="card"><h3>Processeur</h3><div class="big" id="dCpu">…</div><div class="small">4 cœurs minimum. 7 Days to Die dépend surtout de la fréquence d'un cœur (lune de sang).</div></div>
+  </div>
+  <div class="group"><h2>Maintenance</h2><div class="row"><div><div class="lbl">Mettre à jour 7 Days to Die</div><div class="help">Télécharge la dernière version de la branche choisie (onglet Lancement), serveur arrêté. Suivi dans « Journaux ».</div></div><div class="ctrl"><button onclick="srv('update')">⬇ Mettre à jour</button></div></div>
+  <div class="row"><div><div class="lbl">Dossiers</div><div class="help mono" id="dPaths"></div></div><div></div></div></div>`:''}
+  <div class="group"><h2>Calculateur de mémoire (RAM)</h2>
+    <div class="calc">
+      <div><label>Monde</label><select id="cWorld">${WORLDS.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select></div>
+      <div><label>Joueurs connectés en même temps</label><input id="cPlayers" type="number" min="1" max="100" value="8"></div>
+      <div><label>Nombre de mods (petits mods)</label><input id="cMods" type="number" min="0" value="0"></div>
+    </div><div class="ramres" id="cRes"></div></div>
+  <div class="notice info"><b>Comment est calculée la RAM ?</b> Le monde chargé occupe environ 4 Go (Navezgane ou 6K), 5 Go (8K) ou 6 Go (10K). Chaque joueur connecté ajoute 200 à 400 Mo : il charge sa zone de la carte, et ses zombies pendant la lune de sang. Chaque petit mod ajoute environ 250 Mo, Debian environ 1 Go. La valeur conseillée prend 25 % de marge (8 Go minimum), car la mémoire augmente avec la durée de la partie et pendant la lune de sang.
+  Exemple : 8 joueurs sur un monde 8K → minimum 7,6 Go, conseillé 12 Go. 30 joueurs → minimum 12 Go, conseillé 24 Go.</div>`;
+}
+function updateCalc(){
+  const w=$('#cWorld'); if(!w) return;
+  if(!w.dataset.user) w.value=currentWorldKey();
+  if(!$('#cPlayers').dataset.user) $('#cPlayers').value=getP('ServerMaxPlayerCount')||8;
+  if(!$('#cMods').dataset.user) $('#cMods').value=mods.filter(m=>m.enabled).length;
+  const p=Math.max(1,+$('#cPlayers').value||1), md=Math.max(0,+$('#cMods').value||0), r=ramNeeds(w.value,p,md);
+  const have=status&&status.system&&status.system.ramTotal?status.system.ramTotal/GB:null;
+  let v='';
+  if(have!==null) v=have>=r.rec?`<span class="pill ok">✔ Cette machine (${have.toFixed(1)} Go) est suffisante</span>`:have>=r.min?`<span class="pill warn">⚠ Cette machine (${have.toFixed(1)} Go) peut lancer le jeu, mais sans marge</span>`:`<span class="pill bad">✖ Cette machine (${have.toFixed(1)} Go) n'a pas assez de RAM</span>`;
+  $('#cRes').innerHTML=`<div class="cards" style="margin:0">
+    <div class="card"><h3>Minimum pour lancer</h3><div class="big">${r.min.toFixed(1)} Go</div><div class="small">soit ${stdRam(r.min)} Go de RAM</div></div>
+    <div class="card"><h3>Conseillé</h3><div class="big">${stdRam(r.rec)} Go</div><div class="small">${r.rec.toFixed(1)} Go calculés avec 25 % de marge</div></div>
+    <div class="card"><h3>Détail</h3><div class="small">Monde : ${r.base} Go<br>Joueurs : ${(p*0.2).toFixed(1)} à ${(p*0.4).toFixed(1)} Go<br>Mods : ${(md*0.25).toFixed(2)} Go · Debian : 1 Go</div></div>
+  </div><div style="margin-top:10px">${v}${p>8?' <span class="pill">Plus de 8 joueurs : pas de cross-play consoles</span>':''}</div>`;
+}
+document.addEventListener('input',e=>{if(['cWorld','cPlayers','cMods'].includes(e.target.id)){e.target.dataset.user='1';updateCalc();}});
+document.addEventListener('change',e=>{if(e.target.id==='cWorld'){e.target.dataset.user='1';updateCalc();}});
+
+const STATES={active:['En marche','ok'],activating:['Démarrage…','warn'],deactivating:['Arrêt…','warn'],inactive:['Arrêté','bad'],failed:['En échec','bad'],unknown:['Inconnu','warn']};
+async function refreshStatus(){
+  if(!online) return;
+  try{
+    status=await api('/api/status');
+    const [l,c]=STATES[status.state]||[status.state,'warn'];
+    $('#srvPill').textContent=(status.updating?'Mise à jour… · ':'')+'Serveur : '+l; $('#srvPill').className='pill '+c;
+    $('#verInfo').textContent=`${status.product} ${status.version}`;
+    if($('#dState')){
+      $('#dState').textContent=l;
+      $('#dInst').textContent=status.installed?'7 Days to Die installé':'⚠ Jeu non installé : cliquez sur « Mettre à jour » pour le télécharger.';
+      const s=status.system||{};
+      if(s.ramTotal){const u=s.ramTotal-s.ramAvailable,pc=u/s.ramTotal*100;$('#dRam').textContent=`${(u/GB).toFixed(1)} / ${(s.ramTotal/GB).toFixed(1)} Go`;
+        const b=$('#dRamBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>80?'var(--warn)':'var(--ok)';
+        $('#dRamTxt').textContent=(s.gameMemory?`Le jeu utilise ${(s.gameMemory/GB).toFixed(1)} Go. `:'')+(s.swapTotal?`Swap : ${(s.swapTotal/GB).toFixed(1)} Go.`:'Pas de swap.');}
+      if(s.diskTotal){const u=s.diskTotal-s.diskFree,pc=u/s.diskTotal*100;$('#dDisk').textContent=`${(s.diskFree/GB).toFixed(0)} Go libres`;const b=$('#dDiskBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>80?'var(--warn)':'var(--ok)';}
+      $('#dCpu').textContent=`${s.cpus||'?'} cœur(s)`+(s.load!==undefined?` · charge ${s.load.toFixed(2)}`:'');
+      $('#dPaths').innerHTML=`Jeu : ${esc(status.serverDir)}<br>Configuration : ${esc(status.configFile)}<br>Sauvegardes : ${esc(status.userData)}/Saves`;
+      updateCalc();
+    }
+    if($('#portsHelp')) $('#portsHelp').innerHTML=portsText();
+  }catch(e){$('#srvPill').textContent='Panneau injoignable';$('#srvPill').className='pill bad';}
+}
+async function srv(action){
+  if(action==='stop'&&!confirm('Arrêter le serveur ? Le monde sera sauvegardé avant l\'arrêt.')) return;
+  try{toast('Commande envoyée… (l\'arrêt propre peut prendre jusqu\'à 1 minute)');const r=await api('/api/server',{action});toast(r.message,'ok');}catch(e){toast(e.message,'err');}
+  setTimeout(refreshStatus,1500);
+}
+
+/* ======================================================================
+   Chargement, enregistrement, import/export
+   ====================================================================== */
+async function load(){
+  try{
+    status=await api('/api/status'); online=true;
+    const c=await api('/api/config'); doc=parseXml(c.xml); worlds=c.worlds||worlds; $('#hdrSub').textContent='· '+c.path;
+    launch=await api('/api/launch');
+    try{mods=(await api('/api/mods')).mods;}catch(e){}
+  }catch(e){
+    online=false; $('#srvPill').textContent='Mode hors ligne'; $('#srvPill').className='pill';
+    $('#verInfo').textContent='MCIE 7D2D Manager 1.0.5 — hors ligne';
+    if(location.protocol.startsWith('http')&&!(e instanceof SyntaxError)) toast('API injoignable : '+e.message,'err');
+  }
+  render(); setDirty(false); refreshStatus();
+  if(online) setInterval(refreshStatus,5000);
+}
+async function save(restart){
+  if(!online) return;
+  try{syncRaw();}catch(e){toast(e.message,'err');return;}
+  const running=status&&['active','activating'].includes(status.state);
+  if(!restart&&running&&!confirm('Le serveur est en marche : les changements seront appliqués au prochain redémarrage.\n\nEnregistrer sans redémarrer ?')) return;
+  if(lc(getP('ServerAllowCrossplay')||'false')==='true'&&xpRules().some(r=>!r.ok)&&!confirm('Le cross-play est activé mais certaines conditions ne sont pas remplies (onglet Cross-play) : les consoles ne verront pas le serveur.\n\nEnregistrer quand même ?')) return;
+  try{
+    if(restart) toast('Sauvegarde du monde, arrêt puis redémarrage… (jusqu\'à 2 minutes)');
+    const r=await api('/api/config',{xml:serXml(),restart});
+    toast(r.message+(r.backup?' (copie '+r.backup+')':''),'ok'); setDirty(false); refreshStatus();
+  }catch(e){toast(e.message,'err');}
+}
+function importFile(){$('#fileIn').click();}
+$('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{doc=parseXml(await f.text());setDirty(true);render();toast(`« ${f.name} » importé`,'ok');}catch(err){toast(err.message,'err');}});
+function exportFile(){try{syncRaw();}catch(e){toast(e.message,'err');return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serXml()],{type:'application/xml'}));a.download='serverconfig.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('serverconfig.xml exporté','ok');}
+load();
+</script>
+</body>
+</html>

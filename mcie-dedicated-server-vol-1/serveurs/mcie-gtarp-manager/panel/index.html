@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCIE GTA RP Manager</title>
+<style>
+:root{--bg:#0b0c16;--panel:#141625;--panel2:#1d2033;--line:#2c3050;--text:#eef0fb;--muted:#9aa0c0;--acc:#ec4899;--acc2:#f9a8d4;--ok:#4cc472;--bad:#f2605a;--warn:#e0b040;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--acc2)}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;min-height:53px;background:rgba(20,22,37,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.4px;font-size:15px;display:flex;align-items:center;gap:8px}
+.logo .mark{width:40px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f472b6,#6d28d9);display:grid;place-items:center;color:#fff3ee;font-size:10.5px;font-weight:900;letter-spacing:.5px}
+.logo small{color:var(--muted);font-weight:500;letter-spacing:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--ok);border-color:#285b3a}.pill.bad{color:var(--bad);border-color:#6b2c2c}.pill.warn{color:var(--warn);border-color:#665120}
+.spacer{flex:1}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 13px;font:inherit;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#4a4f78}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:650}
+button.primary:hover{background:var(--acc2)}
+button.danger{color:var(--bad)}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 53px)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:12px 10px;position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto}
+nav input{margin-bottom:10px}
+nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;color:var(--muted);text-decoration:none;cursor:pointer;user-select:none}
+nav a:hover{background:var(--panel2);color:var(--text)}
+nav a.active{background:var(--panel2);color:var(--acc2);font-weight:650}
+nav a .ic{width:18px;text-align:center}
+nav .sep{height:1px;background:var(--line);margin:8px 4px}
+nav .ver{color:var(--muted);font-size:11.5px;padding:8px 10px}
+main{padding:0 0 90px}
+.hero{height:170px;background:url(assets/banner.jpg) center 70%/cover;position:relative;border-bottom:1px solid var(--line)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,12,22,0) 30%,rgba(11,12,22,.95))}
+.hero div{position:absolute;left:28px;bottom:16px;z-index:1}
+.hero h1{font-size:24px;margin:0;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.hero p{margin:2px 0 0;color:#e6d8ee;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.content{padding:22px 28px;max-width:1120px}
+h1.t{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.group h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+.row{display:grid;grid-template-columns:1fr 230px;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .lbl{font-weight:550}
+.row .help{color:var(--muted);font-size:12.5px}
+.row .key{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#737a9e}
+.row.set .lbl::after{content:"  ●";color:var(--acc);font-size:10px;vertical-align:middle}
+.row.wide{grid-template-columns:1fr}
+input,select,textarea{background:#080912;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+input::placeholder{color:#737a9e}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical}
+.sw{position:relative;display:inline-block;width:46px;height:26px}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#30344f;border-radius:99px;transition:.15s;cursor:pointer}
+.sw span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::before{transform:translateX(20px)}
+.ctrl{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.ctrl .def{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.panel{display:none}.panel.show{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.card .big{font-size:24px;font-weight:750}
+.card .small{color:var(--muted);font-size:12.5px}
+.card .btns button{padding:6px 10px;font-size:13px}
+.bar{height:8px;background:#262a45;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+pre.log{background:#080912;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:420px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all;margin:0}
+.notice{border:1px solid #5a4520;background:#2a2112;color:#f3d9a8;border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.notice.info{border-color:#3a3160;background:#1d1830;color:#d9d0f3}
+.notice.ok{border-color:#285b3a;background:#132619;color:#bfe9cc}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td input{min-width:70px}
+.mods .m{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+#toast div{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--acc);padding:10px 14px;border-radius:10px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast div.err{border-left-color:var(--bad)}#toast div.ok{border-left-color:var(--ok)}
+.dirty{display:none}.dirty.on{display:inline-block}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px}
+.calc label{font-size:12px;color:var(--muted)}
+.ramres{padding:0 16px 16px}
+.ramres .big{font-size:22px;font-weight:750}
+@media (max-width:820px){.layout{grid-template-columns:1fr}nav{position:static;height:auto}.row{grid-template-columns:1fr}.calc{grid-template-columns:1fr}.ctrl{justify-content:flex-start}}
+
+.rules .r{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
+.rules .r:last-child{border-bottom:0}
+.rules .ok{color:var(--ok)}.rules .ko{color:var(--bad)}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+
+.steps{counter-reset:s}.steps .row{grid-template-columns:44px 1fr}.steps .num{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+.secret{font-family:ui-monospace,Consolas,monospace;background:#080912;border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:inline-block;user-select:all}
+.big-pin{font-size:34px;letter-spacing:8px;font-weight:800;color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="mark">MCIE</div>GTA RP Manager <small id="hdrSub"></small></div>
+  <span class="pill" id="srvPill">…</span>
+  <span class="pill" id="slotPill">…</span>
+  <span class="pill warn dirty" id="dirtyPill">Modifications non enregistrées</span>
+  <div class="spacer"></div>
+  <button onclick="importFile()" title="Importer un server.cfg">Importer</button>
+  <button onclick="exportFile()" title="Télécharger le server.cfg">Exporter</button>
+  <button class="online-only" onclick="save(false)">Enregistrer</button>
+  <button class="primary online-only" onclick="save(true)">Enregistrer et redémarrer</button>
+  <input type="file" id="fileIn" accept=".cfg,.txt" hidden>
+  <input type="file" id="resIn" accept=".zip" hidden>
+</header>
+<div class="layout">
+<nav>
+  <input id="search" placeholder="🔍 Rechercher un réglage…" autocomplete="off">
+  <div id="navLinks"></div>
+  <div class="sep"></div>
+  <div class="ver" id="verInfo"></div>
+</nav>
+<main>
+  <div class="hero"><div><h1>MCIE GTA RP Manager</h1><p>Votre serveur GTA RP (FiveM) sous Debian 13, simplement</p></div></div>
+  <div class="content" id="content"></div>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const lc=s=>String(s).toLowerCase();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ======================================================================
+   Modèle server.cfg : lignes conservées telles quelles (commentaires, ordre, directives inconnues)
+   ====================================================================== */
+let lines=[];
+const SETK=['set','sets','setr'];
+function parseCfg(t){lines=String(t||'').replace(/\r/g,'').split('\n');if(lines.length&&lines[lines.length-1]==='')lines.pop();}
+function serCfg(){return lines.join('\n')+'\n';}
+function tok(line){const t=line.trim();if(!t||t.startsWith('#')||t.startsWith('//'))return null;const p=t.split(/\s+/);return p;}
+function findLine(key){
+  for(let i=0;i<lines.length;i++){const p=tok(lines[i]);if(!p)continue;
+    if(SETK.includes(lc(p[0]))&&p.length>=2&&lc(p[1])===lc(key))return {i,kind:p[0],val:lines[i].trim().split(/\s+/).slice(2).join(' ')};
+    if(lc(p[0])===lc(key))return {i,kind:'raw',val:lines[i].trim().split(/\s+/).slice(1).join(' ')};}
+  return null;
+}
+const unq=v=>{v=String(v??'').trim();return (v.startsWith('"')&&v.endsWith('"'))?v.slice(1,-1):v;};
+function getC(key){const f=findLine(key);return f?unq(f.val):undefined;}
+function setC(key,val,kind='raw'){
+  const f=findLine(key);
+  if(val===null||val===undefined){if(f)lines.splice(f.i,1);return;}
+  const v=/^[\w.:\/-]+$/.test(String(val))?String(val):'"'+String(val).replace(/"/g,"'")+'"';
+  if(f){const p=lines[f.i].trim().split(/\s+/);lines[f.i]=f.kind==='raw'?`${p[0]} ${v}`:`${p[0]} ${p[1]} ${v}`;return;}
+  const line=kind==='raw'?`${key} ${v}`:`${kind} ${key} ${v}`;
+  let at=lines.findIndex(l=>/^\s*(ensure|start)\s/i.test(l));     // avant les « ensure » pour rester lisible
+  if(at<0)at=lines.length; lines.splice(at,0,line);
+}
+// endpoint_add_tcp / _udp : port du jeu
+function getPort(){const f=findLine('endpoint_add_udp')||findLine('endpoint_add_tcp');const m=f&&unq(f.val).match(/:(\d+)$/);return m?+m[1]:30120;}
+function setPort(p){for(const k of ['endpoint_add_tcp','endpoint_add_udp'])setC(k,'0.0.0.0:'+p);}
+// ressources actives : lignes « ensure nom » ou « ensure [catégorie] »
+function ensured(){const s=new Set();for(const l of lines){const m=l.trim().match(/^(ensure|start)\s+(\S+)/i);if(m)s.add(m[2]);}return s;}
+function setEnsure(name,on){
+  const idx=lines.findIndex(l=>{const m=l.trim().match(/^#?\s*(ensure|start)\s+(\S+)/i);return m&&m[2]===name;});
+  if(on){ if(idx>=0)lines[idx]='ensure '+name; else lines.push('ensure '+name); }
+  else if(idx>=0) lines[idx]='# ensure '+name;
+}
+
+/* ======================================================================
+   Réglages
+   ====================================================================== */
+const F=[];
+const add=(tab,group,key,label,type,def,help,x={})=>F.push(Object.assign({tab,group,key,label,type,def,help},x));
+add('server','Identité','sv_hostname','Nom du serveur','text','MCIE GTA RP','Nom de votre serveur. Il est aussi recopié dans le titre affiché par la liste FiveM (sv_projectName), sauf si vous personnalisez ce titre ci-dessous. Codes couleur ^1 à ^9 acceptés.');
+add('server','Identité','sv_projectName','Nom du projet','text','','Titre affiché en premier dans la liste des serveurs FiveM. Laissez-le égal au nom du serveur, ou personnalisez-le.',{kind:'sets'});
+add('server','Identité','sv_projectDesc','Description du projet','text','','Sous-titre dans la liste des serveurs.',{kind:'sets'});
+add('server','Identité','tags','Mots-clés','text','roleplay, rp, fr','Séparés par des virgules.',{kind:'sets'});
+add('server','Identité','locale','Langue','select','fr-FR','',{kind:'sets',opts:[['fr-FR','Français (France)'],['fr-BE','Français (Belgique)'],['fr-CA','Français (Canada)'],['fr-CH','Français (Suisse)'],['en-US','Anglais (États-Unis)'],['en-GB','Anglais (Royaume-Uni)'],['de-DE','Allemand'],['es-ES','Espagnol'],['it-IT','Italien'],['pt-PT','Portugais']]});
+add('server','Identité','load_server_icon','Icône du serveur','text','','Fichier PNG 96×96 placé à côté du server.cfg (ex. logo.png).');
+add('server','Joueurs','sv_maxclients','Joueurs maximum','number',15,'15 par défaut. 32 et plus : OneSync obligatoire (réglé automatiquement). Au-delà de 48 places, FiveM demande un abonnement Cfx.re pour le serveur.',{min:1,max:2048,step:1});
+add('server','Joueurs','onesync','OneSync','select','on','Synchronisation côté serveur. Obligatoire à partir de 32 joueurs (« on » au-delà de 64).',{kind:'set',opts:[['on','Activé (recommandé)'],['legacy','Ancien mode (legacy)'],['off','Désactivé (moins de 32 joueurs)']]});
+add('server','Joueurs','sv_enforceGameBuild','Version du jeu imposée','text','','Ex. 3258 pour les véhicules et cartes récents. Vide = version par défaut de FiveM.');
+add('server','Joueurs','sv_scriptHookAllowed','Autoriser ScriptHook (menus de triche)','bool01',0,'À laisser désactivé sur un serveur RP.');
+add('server','Accès','sv_licenseKey','Clé de licence du serveur','password','','Gratuite : portal.cfx.re › Server Registration Keys. Obligatoire pour démarrer.');
+add('server','Accès','sv_endpointprivacy','Masquer l\'adresse IP du serveur','bool','true','N\'affiche pas l\'IP dans la liste publique.',{kind:'raw'});
+add('server','Accès','steam_webApiKey','Clé Steam Web API','password','','Facultative : identification des joueurs par Steam.',{kind:'set'});
+add('server','Accès','sv_master1','Serveur caché de la liste publique','hidebool','','Coché = n\'apparaît pas dans la liste des serveurs FiveM (accès par « connect IP »).',{kind:'raw'});
+add('server','Base de données','mysql_connection_string','Connexion MariaDB (oxmysql)','password','','Remplie à l\'installation (onglet Base de données).',{kind:'set'});
+add('server','Base de données','mysql_ui','Interface de diagnostic SQL','bool','false','Outil de diagnostic d\'oxmysql pour les admins.',{kind:'set'});
+
+const TABS=[['dashboard','📊','Tableau de bord'],['start','🚦','Démarrage (txAdmin)'],['server','⚙️','Serveur'],['resources','🧩','Ressources'],
+  ['db','🗄️','Base de données'],['files','📄','Fichier server.cfg'],['logs','📜','Journaux']];
+const TITLES={start:['Démarrage avec txAdmin','Les étapes pour déployer la base RP choisie à l\'installation (ESX Legacy ou QBCore).'],
+  server:['Serveur','Réglages principaux du server.cfg. Le nombre de joueurs se change ici (15 par défaut).'],
+  resources:['Ressources','Scripts du serveur : activer, désactiver, installer depuis un .zip.'],
+  db:['Base de données','MariaDB : identifiants pour oxmysql, sauvegardes.'],
+  files:['Fichier server.cfg','Édition directe. Les changements sont repris dans les autres onglets.'],
+  logs:['Journaux','txAdmin, service système et mises à jour de FXServer.']};
+
+/* ======================================================================
+   État
+   ====================================================================== */
+let online=false,status=null,dirty=false,curTab='dashboard',resources=[],dbInfo=null;
+function toast(m,k=''){const d=document.createElement('div');d.className=k;d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),k==='err'?9000:4500);}
+function setDirty(v){dirty=v;$('#dirtyPill').classList.toggle('on',v);updateSlotPill();}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+async function api(path,body){
+  const opt=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-MCIE-Panel':'1'},body:JSON.stringify(body)};
+  const r=await fetch(path,opt);let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j.error||('Erreur '+r.status));return j;
+}
+function updateSlotPill(){const p=$('#slotPill');if(!p)return;const n=+(getC('sv_maxclients')||0);
+  if(!lines.length){p.textContent='Serveur non déployé';p.className='pill warn';return;}
+  p.textContent=`${n||'?'} joueurs`;p.className='pill '+(n>48?'warn':'ok');}
+
+/* ======================================================================
+   Rendu des champs
+   ====================================================================== */
+function inputFor(f,i){
+  const v=getC(f.key);
+  if(f.type==='bool'){const on=v===undefined?lc(f.def)==='true':lc(v)==='true';return `<div class="ctrl"><label class="sw"><input type="checkbox" data-i="${i}" ${on?'checked':''}><span></span></label></div>`;}
+  if(f.type==='bool01'){const on=v===undefined?!!+f.def:v==='1'||lc(v)==='true';return `<div class="ctrl"><label class="sw"><input type="checkbox" data-i="${i}" ${on?'checked':''}><span></span></label></div>`;}
+  if(f.type==='hidebool'){const on=v!==undefined;return `<div class="ctrl"><label class="sw"><input type="checkbox" data-i="${i}" ${on?'checked':''}><span></span></label></div>`;}
+  if(f.type==='select'){const cur=v===undefined?String(f.def):v;const known=f.opts.some(o=>o[0]===cur);
+    return `<div class="ctrl"><select data-i="${i}">${f.opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?'selected':''}>${esc(o[1])}</option>`).join('')}${known?'':`<option selected>${esc(cur)}</option>`}</select></div>`;}
+  const t=f.type==='password'?'password':(f.type==='number'?'number':'text');
+  const ph=f.def===''||f.def===undefined?'(vide)':'défaut : '+f.def;
+  const ex=f.type==='number'?` step="${f.step??1}" min="${f.min??''}" max="${f.max??''}"`:'';
+  const eye=f.type==='password'?`<button class="ghost" type="button" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password'">👁</button>`:'';
+  return `<div class="ctrl"><input type="${t}" data-i="${i}" value="${esc(v??'')}" placeholder="${esc(ph)}"${ex} autocomplete="off">${eye}</div>`;
+}
+function rowHtml(f,i){const set=getC(f.key)!==undefined;
+  return `<div class="row${set?' set':''}" data-row="${i}" data-s="${esc(lc(f.label+' '+f.key+' '+f.help))}"><div><div class="lbl">${esc(f.label)}</div><div class="help">${esc(f.help)}</div><div class="key">server.cfg › ${esc(f.kind&&f.kind!=='raw'?f.kind+' ':'')}${esc(f.key)}</div></div>${inputFor(f,i)}</div>`;}
+function groupsHtml(tab){const gs=[...new Set(F.filter(f=>f.tab===tab).map(f=>f.group))];
+  return gs.map(g=>`<div class="group" data-g><h2>${esc(g)}</h2>${F.map((f,i)=>f.tab===tab&&f.group===g?rowHtml(f,i):'').join('')}${tab==='server'&&g==='Joueurs'?portRow():''}</div>`).join('');}
+function portRow(){return `<div class="row"><div><div class="lbl">Port du jeu</div><div class="help">TCP et UDP, à rediriger sur la box.</div><div class="key">server.cfg › endpoint_add_tcp / endpoint_add_udp</div></div><div class="ctrl"><input type="number" id="gamePort" value="${getPort()}" min="1024" max="65000"></div></div>`;}
+const head=t=>`<h1 class="t">${TITLES[t][0]}</h1><p class="sub">${TITLES[t][1]}</p>`;
+const notDeployed=()=>`<div class="notice">Le serveur n'est pas encore déployé : terminez d'abord l'assistant txAdmin (onglet <b>Démarrage</b>). Les réglages apparaîtront ici ensuite.</div>`;
+
+function render(){
+  $('#navLinks').innerHTML=TABS.map(([id,ic,l])=>`<a data-tab="${id}" class="${id===curTab?'active':''}"><span class="ic">${ic}</span>${l}</a>`).join('');
+  const deployed=!online||(status&&status.deployed);
+  const c=[`<section class="panel" id="p-dashboard">${dashboardHtml()}</section>`,
+    `<section class="panel" id="p-start">${head('start')}${startHtml()}</section>`,
+    `<section class="panel" data-fields id="p-server">${head('server')}${deployed?groupsHtml('server'):notDeployed()}</section>`,
+    `<section class="panel" id="p-resources">${head('resources')}${resourcesHtml()}</section>`,
+    `<section class="panel" id="p-db">${head('db')}<div id="dbBox">${online?'Chargement…':'<div class="notice">Disponible lorsque le panneau est installé sur le serveur.</div>'}</div></section>`,
+    `<section class="panel" id="p-files">${head('files')}${filesHtml()}</section>`,
+    `<section class="panel" id="p-logs">${head('logs')}${logsHtml()}</section>`];
+  $('#content').innerHTML=c.join('');
+  showTab(curTab);
+  document.querySelectorAll('.online-only').forEach(b=>b.disabled=!online||!(status&&status.deployed));
+  updateSlotPill();
+}
+function showTab(id){
+  curTab=id;$('#search').value='';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.tab===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id==='p-'+id));
+  document.querySelectorAll('[data-row],[data-g]').forEach(e=>e.style.display='');
+  if(id==='files')fillFiles(); if(id==='logs')loadLogs(); if(id==='resources')loadResources(); if(id==='db')loadDb(); if(id==='dashboard')updateCalc();
+  window.scrollTo({top:0});
+}
+$('#navLinks').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a)showTab(a.dataset.tab);});
+$('#search').addEventListener('input',e=>{const q=lc(e.target.value.trim());if(!q){showTab(curTab);return;}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.hasAttribute('data-fields')));
+  document.querySelectorAll('[data-row]').forEach(r=>r.style.display=r.dataset.s.includes(q)?'':'none');
+  document.querySelectorAll('[data-g]').forEach(g=>g.style.display=[...g.querySelectorAll('[data-row]')].some(r=>r.style.display!=='none')?'':'none');});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='gamePort'){setPort(+el.value||30120);setDirty(true);return;}
+  if(!el.dataset||el.dataset.i===undefined)return;
+  const f=F[+el.dataset.i];let v;
+  if(f.type==='bool')v=el.checked?'true':'false';
+  else if(f.type==='bool01')v=el.checked?'1':'0';
+  else if(f.type==='hidebool'){v=el.checked?'':null;}
+  else{v=el.value.trim();if(v==='')v=null;}
+  if(f.type==='hidebool'){ setC(f.key,null); if(v!==null){ let at=lines.findIndex(l=>/^\s*(ensure|start)\s/i.test(l)); if(at<0)at=lines.length; lines.splice(at,0,'sv_master1 ""'); } }
+  else setC(f.key,v,f.kind||'raw');
+  if(f.key==='sv_maxclients'&&v!==null){const n=+v;
+    if(n>=32&&lc(getC('onesync')||'off')==='off'){setC('onesync',n>64?'on':'on','set');toast('OneSync activé automatiquement (obligatoire à partir de 32 joueurs)');}
+    if(n>48)toast('Plus de 48 places : FiveM demande un abonnement Cfx.re pour le serveur (Element Club).','err');
+    render();showTab('server');}
+  const row=el.closest('[data-row]');if(row)row.classList.toggle('set',v!==null);
+  setDirty(true);
+});
+
+/* ======================================================================
+   Démarrage (txAdmin)
+   ====================================================================== */
+function startHtml(){
+  const inst=(status&&status.install)||{}, fw=inst.MCIE_FRAMEWORK||'esx', fwName=fw==='qbcore'?'QBCore Framework':'ESX Legacy';
+  const host=location.hostname||'IP-du-serveur', tx=`http://${host}:${status?status.txadminPort:40120}`;
+  const pin=status&&status.pin, d=status&&status.db||{};
+  if(online&&status&&status.deployed) return `<div class="notice ok"><b>Le serveur est déployé</b> (base ${esc(fwName)}). Gérez les joueurs, les bannissements et la console dans txAdmin : <a href="${tx}" target="_blank" rel="noopener">${tx}</a>. Le reste se règle dans ce panneau.</div>`+stepsHtml(fwName,tx,pin,d,true);
+  return stepsHtml(fwName,tx,pin,d,false);
+}
+function stepsHtml(fwName,tx,pin,d,done){
+  const s=(n,t,b)=>`<div class="row"><div class="num">${n}</div><div><div class="lbl">${t}</div><div class="help">${b}</div></div></div>`;
+  return `<div class="group steps"><h2>${done?'Rappel des étapes':'À faire une seule fois (10 minutes)'}</h2>
+  ${s(1,'Créer la clé de licence du serveur (gratuite)','Sur <a href="https://portal.cfx.re" target="_blank" rel="noopener">portal.cfx.re</a> › <b>Server Registration Keys</b> › <b>Generate Key</b>. Indiquez l\'adresse IP publique de votre box. Copiez la clé.')}
+  ${s(2,'Ouvrir txAdmin',`<a href="${tx}" target="_blank" rel="noopener">${tx}</a> — sur le réseau local seulement.`)}
+  ${s(3,'Saisir le code PIN',pin?`Code PIN affiché par txAdmin : <span class="big-pin">${esc(pin)}</span>`:'Le code PIN apparaît dans l\'onglet Journaux (service système) au premier démarrage. Il est aussi affiché ici dès qu\'il est disponible.')}
+  ${s(4,'Se connecter avec un compte Cfx.re','Bouton <b>Link Account</b> (compte gratuit sur forum.cfx.re), puis créer le mot de passe de l\'administrateur txAdmin.')}
+  ${s(5,`Déployer la base RP : ${esc(fwName)}`,`Choisissez <b>Popular Recipes</b> › <b>${esc(fwName)}</b>. À l'étape « Input parameters », collez la <b>clé de licence</b>, puis les identifiants de la base de données ci-dessous : la base <b>mcie_rp</b> et son utilisateur ont déjà été créés par l'installation.`)}
+  ${s(6,'Identifiants de la base de données',d.user?`Hôte <span class="secret">${esc(d.host)}</span> · Port <span class="secret">${esc(d.port)}</span> · Base <span class="secret">${esc(d.name)}</span> · Utilisateur <span class="secret">${esc(d.user)}</span> · Mot de passe : onglet <b>Base de données</b>.`:'Onglet Base de données.')}
+  ${s(7,'Lancer le serveur','Fin de l\'assistant txAdmin : <b>Save &amp; Run Server</b>. Le panneau règle alors automatiquement <b>15 joueurs</b> (ou le nombre choisi à l\'installation), le nom et la langue. Changez-les ensuite dans l\'onglet Serveur.')}
+  </div>
+  <div class="notice info">Les joueurs se connectent depuis <b>FiveM sur PC</b> (GTA V pour PC obligatoire) : liste des serveurs, ou touche F8 puis <span class="mono">connect IP-publique:30120</span>. Les consoles ne peuvent pas rejoindre un serveur FiveM.</div>`;
+}
+
+/* ======================================================================
+   Ressources
+   ====================================================================== */
+function resourcesHtml(){
+  if(!online)return `<div class="notice">Disponible lorsque le panneau est installé sur le serveur.</div>`;
+  return `<div class="btns" style="margin-bottom:12px"><button class="primary" onclick="$('#resIn').click()">⬆ Installer une ressource (.zip)</button><button onclick="loadResources()">↻ Actualiser</button></div>
+  <div class="group"><h2>Ressources du serveur</h2><div id="resList"><div class="row wide"><span class="help">Chargement…</span></div></div></div>
+  <div class="notice info">Une ressource est un dossier qui contient <span class="mono">fxmanifest.lua</span>. Les ressources installées ici vont dans <span class="mono">resources/[mcie]</span>. Activer ajoute <span class="mono">ensure nom</span> au server.cfg. Pensez à « Enregistrer et redémarrer ». Une ressource déjà incluse par sa catégorie (par exemple <span class="mono">ensure [core]</span>) est marquée « active (catégorie) ».</div>`;
+}
+async function loadResources(){
+  if(!online)return;
+  try{const j=await api('/api/resources');resources=j.resources;const el=$('#resList');if(!el)return;
+    const ens=ensured();
+    if(!resources.length){el.innerHTML='<div class="row wide"><span class="help">Aucune ressource : le serveur n\'est pas encore déployé (onglet Démarrage).</span></div>';return;}
+    el.innerHTML=resources.map(r=>{const direct=ens.has(r.name), viaCat=r.category&&ens.has(r.category);
+      const st=direct?'<span class="tag" style="color:var(--ok)">active</span>':viaCat?`<span class="tag" style="color:var(--ok)">active (${esc(r.category)})</span>`:'<span class="tag">inactive</span>';
+      return `<div class="row" data-s="${esc(lc(r.name+' '+r.description))}"><div><div class="lbl">${esc(r.name)} ${st}</div><div class="help">${esc([r.version&&'v'+r.version,r.author].filter(Boolean).join(' · '))}${r.description?' — '+esc(r.description):''}</div><div class="key">resources/${esc(r.path)}</div></div>
+      <div class="ctrl">${viaCat?'':`<button onclick="setEnsure('${esc(r.name)}',${!direct});setDirty(true);loadResources();toast('${direct?'Désactivée':'Activée'} : enregistrez puis redémarrez')">${direct?'Désactiver':'Activer'}</button>`}</div></div>`;}).join('');
+  }catch(e){toast(e.message,'err');}
+}
+$('#resIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>150*1024*1024){toast('Archive trop volumineuse (150 Mo maximum)','err');return;}
+  toast('Envoi de '+f.name+'…');
+  const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.readAsDataURL(f);});
+  try{const r=await api('/api/resources',{action:'upload',data:b64});for(const n of r.installed)setEnsure(n,true);setDirty(true);toast(r.message+' — activée : enregistrez puis redémarrez','ok');loadResources();}catch(err){toast(err.message,'err');}});
+
+/* ======================================================================
+   Base de données
+   ====================================================================== */
+async function loadDb(){
+  if(!online)return;
+  try{const j=await api('/api/db');dbInfo=j.db;const d=j.db;
+    $('#dbBox').innerHTML=`<div class="group"><h2>MariaDB</h2>
+      <div class="row"><div><div class="lbl">Hôte et port</div></div><div class="ctrl"><span class="secret">${esc(d.host)}:${esc(d.port)}</span></div></div>
+      <div class="row"><div><div class="lbl">Base</div></div><div class="ctrl"><span class="secret">${esc(d.name)}</span></div></div>
+      <div class="row"><div><div class="lbl">Utilisateur</div></div><div class="ctrl"><span class="secret">${esc(d.user)}</span></div></div>
+      <div class="row"><div><div class="lbl">Mot de passe</div><div class="help">À coller dans l'assistant txAdmin.</div></div><div class="ctrl"><span class="secret" id="dbPw" data-v="${esc(d.password)}">••••••••••</span><button class="ghost" onclick="const s=$('#dbPw');s.textContent=s.textContent.startsWith('•')?s.dataset.v:'••••••••••'">👁</button></div></div>
+      <div class="row wide"><div><div class="lbl">Chaîne de connexion oxmysql</div><div class="help">Déjà placée dans le server.cfg par l'assistant txAdmin.</div><span class="secret" style="margin-top:6px">${esc(d.connection||'')}</span></div></div></div>
+      <div class="group"><h2>Sauvegardes</h2><div class="row"><div><div class="lbl">Sauvegarder maintenant</div><div class="help">Personnages, inventaires, véhicules, comptes… (20 dernières conservées).</div></div><div class="ctrl"><button class="primary" onclick="dbBackup()">💾 Sauvegarder</button></div></div>
+      ${j.backups.length?j.backups.map(b=>`<div class="row"><div><div class="lbl mono">${esc(b.name)}</div><div class="help">${(b.size/1048576).toFixed(1)} Mo</div></div><div class="ctrl"><a href="/api/db/download?name=${encodeURIComponent(b.name)}">Télécharger</a></div></div>`).join(''):'<div class="row wide"><span class="help">Aucune sauvegarde pour l\'instant.</span></div>'}</div>`;
+  }catch(e){$('#dbBox').innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+}
+async function dbBackup(){try{toast('Sauvegarde en cours…');const r=await api('/api/db/backup',{});toast(r.message,'ok');loadDb();}catch(e){toast(e.message,'err');}}
+
+/* ======================================================================
+   Fichier, journaux
+   ====================================================================== */
+function filesHtml(){
+  if(online&&status&&!status.deployed)return notDeployed();
+  return `<div class="group"><h2>server.cfg</h2><div class="row wide"><textarea id="rawCfg" rows="30" spellcheck="false"></textarea></div></div>
+  ${online?`<div class="group"><h2>Copies de sécurité</h2><div class="row wide"><div class="help">Une copie est faite avant chaque enregistrement (40 conservées).</div>
+  <div class="btns" style="margin-top:8px"><select id="bkSel" style="max-width:260px"></select><button onclick="restoreBackup()">Charger cette copie</button></div></div></div>`:''}`;
+}
+function fillFiles(){const t=$('#rawCfg');if(t)t.value=serCfg();
+  if(online&&$('#bkSel'))api('/api/backups').then(j=>{$('#bkSel').innerHTML=j.backups.length?j.backups.map(b=>`<option>${b}</option>`).join(''):'<option value="">Aucune copie</option>';}).catch(()=>{});}
+document.addEventListener('change',e=>{if(e.target.id==='rawCfg'){parseCfg(e.target.value);setDirty(true);}});
+async function restoreBackup(){const n=$('#bkSel').value;if(!n)return;try{const j=await api('/api/backups/restore',{name:n});parseCfg(j.cfg);setDirty(true);render();showTab('files');toast('Copie chargée : cliquez sur « Enregistrer » pour l\'appliquer.','ok');}catch(e){toast(e.message,'err');}}
+function logsHtml(){if(!online)return `<div class="notice">Disponible lorsque le panneau est installé sur le serveur.</div>`;
+  return `<div class="btns" style="margin-bottom:12px"><button onclick="loadLogs()">↻ Actualiser</button></div>
+  <div class="group"><h2>Service système (FXServer + txAdmin)</h2><div class="row wide"><pre class="log" id="logJ">…</pre></div></div>
+  <div class="group"><h2>txAdmin</h2><div class="row wide"><pre class="log" id="logT">…</pre></div></div>
+  <div class="group"><h2>Dernière mise à jour de FXServer</h2><div class="row wide"><pre class="log" id="logU">…</pre></div></div>`;}
+async function loadLogs(){if(!online)return;try{const j=await api('/api/logs');$('#logJ').textContent=j.journal||'(vide)';$('#logT').textContent=j.txadmin||'(vide)';$('#logU').textContent=j.update||'(aucune mise à jour)';
+  for(const id of ['#logJ','#logT','#logU']){const e=$(id);e.scrollTop=e.scrollHeight;}}catch(e){toast(e.message,'err');}}
+
+/* ======================================================================
+   Tableau de bord & calculateur de RAM
+   ====================================================================== */
+const GB=1024**3;
+const stdRam=g=>[4,8,12,16,24,32,48,64,96,128].find(x=>x>=g)||Math.ceil(g);
+function ramNeeds(players,extra,heavy){
+  const base=heavy?3.5:2;                 // FXServer + txAdmin + base RP + MariaDB (+ cartes/véhicules ajoutés)
+  const min=base+players*0.1+extra*0.02+1;
+  const rec=Math.max(4,(base+players*0.2+extra*0.03+1)*1.25);
+  return {base,min,rec};
+}
+function dashboardHtml(){
+  return `<h1 class="t">Tableau de bord</h1><p class="sub">${online?'État du serveur et ressources de la machine.':'Mode hors ligne : importez un server.cfg, modifiez-le puis exportez-le.'}</p>
+  ${online?'':`<div class="notice info">Ce panneau fonctionne ici sans serveur : <b>Importer</b> charge un <span class="mono">server.cfg</span>, <b>Exporter</b> le télécharge modifié. Installé sur le serveur (ISO MCIE ou <span class="mono">install.sh</span>), il pilote FXServer, txAdmin et MariaDB.</div>`}
+  ${online?`<div class="cards">
+    <div class="card"><h3>Serveur GTA RP</h3><div class="big" id="dState">…</div><div class="small" id="dInst"></div>
+      <div class="btns" style="margin-top:10px"><button class="primary" onclick="srv('start')">▶ Démarrer</button><button onclick="srv('restart')">↻ Redémarrer</button><button class="danger" onclick="srv('stop')">■ Arrêter</button></div></div>
+    <div class="card"><h3>Mémoire (RAM)</h3><div class="big" id="dRam">…</div><div class="bar"><i id="dRamBar"></i></div><div class="small" id="dRamTxt"></div></div>
+    <div class="card"><h3>Disque</h3><div class="big" id="dDisk">…</div><div class="bar"><i id="dDiskBar"></i></div><div class="small">Base RP + ressources : prévoyez 30 Go libres au moins.</div></div>
+    <div class="card"><h3>Processeur</h3><div class="big" id="dCpu">…</div><div class="small">FiveM dépend surtout de la fréquence d'un cœur. 4 cœurs conseillés.</div></div>
+  </div>
+  <div class="group"><h2>txAdmin et maintenance</h2>
+    <div class="row"><div><div class="lbl">txAdmin</div><div class="help">Joueurs connectés, console, bannissements, annonces, redémarrages planifiés.</div></div><div class="ctrl"><a id="txLink" target="_blank" rel="noopener">Ouvrir txAdmin</a></div></div>
+    <div class="row"><div><div class="lbl">Mettre à jour FXServer</div><div class="help" id="dBuild">Version recommandée par Cfx.re, serveur arrêté. L'ancienne version est gardée.</div></div><div class="ctrl"><button onclick="srv('update')">⬇ Mettre à jour</button></div></div>
+    <div class="row"><div><div class="lbl">Dossiers</div><div class="help mono" id="dPaths"></div></div><div></div></div></div>`:''}
+  <div class="group"><h2>Calculateur de mémoire (RAM)</h2>
+    <div class="calc">
+      <div><label>Joueurs connectés en même temps</label><input id="cPlayers" type="number" min="1" max="2048" value="15"></div>
+      <div><label>Ressources ajoutées (scripts)</label><input id="cExtra" type="number" min="0" value="10"></div>
+      <div><label>Contenu lourd (cartes MLO, véhicules ajoutés)</label><select id="cHeavy"><option value="0">Non</option><option value="1">Oui</option></select></div>
+    </div><div class="ramres" id="cRes"></div></div>
+  <div class="notice info"><b>Comment est calculée la RAM ?</b> FXServer, txAdmin, la base RP (ESX ou QBCore) et MariaDB occupent environ 2 Go, et 3,5 Go avec beaucoup de cartes et de véhicules ajoutés. Chaque joueur connecté ajoute environ 100 à 200 Mo, chaque script ajouté 20 à 30 Mo, Debian 1 Go. La valeur conseillée prend 25 % de marge. Exemple : <b>15 joueurs</b> avec 10 scripts ajoutés : minimum 4,7 Go, <b>8 Go conseillés</b> ; avec 40 scripts ajoutés et des cartes MLO : 12 Go conseillés.</div>`;
+}
+function updateCalc(){
+  const p=$('#cPlayers');if(!p)return;
+  if(!p.dataset.user)p.value=getC('sv_maxclients')||(status&&status.install&&status.install.MCIE_PLAYERS)||15;
+  const n=Math.max(1,+p.value||1),x=Math.max(0,+$('#cExtra').value||0),h=$('#cHeavy').value==='1',r=ramNeeds(n,x,h);
+  const have=status&&status.system&&status.system.ramTotal?status.system.ramTotal/GB:null;
+  let v='';if(have!==null)v=have>=r.rec?`<span class="pill ok">✔ Cette machine (${have.toFixed(1)} Go) est suffisante</span>`:have>=r.min?`<span class="pill warn">⚠ Cette machine (${have.toFixed(1)} Go) peut lancer le serveur, mais sans marge</span>`:`<span class="pill bad">✖ Cette machine (${have.toFixed(1)} Go) n'a pas assez de RAM</span>`;
+  $('#cRes').innerHTML=`<div class="cards" style="margin:0">
+    <div class="card"><h3>Minimum pour lancer</h3><div class="big">${r.min.toFixed(1)} Go</div><div class="small">soit ${stdRam(r.min)} Go de RAM</div></div>
+    <div class="card"><h3>Conseillé</h3><div class="big">${stdRam(r.rec)} Go</div><div class="small">${r.rec.toFixed(1)} Go calculés avec 25 % de marge</div></div>
+    <div class="card"><h3>Détail</h3><div class="small">Serveur + base RP + MariaDB : ${r.base} Go<br>Joueurs : ${(n*0.1).toFixed(1)} à ${(n*0.2).toFixed(1)} Go<br>Scripts ajoutés : ${(x*0.02).toFixed(1)} à ${(x*0.03).toFixed(1)} Go · Debian : 1 Go</div></div>
+  </div><div style="margin-top:10px">${v}${n>48?' <span class="pill warn">Plus de 48 places : abonnement Cfx.re nécessaire</span>':''}</div>`;
+}
+document.addEventListener('input',e=>{if(['cPlayers','cExtra'].includes(e.target.id)){e.target.dataset.user='1';updateCalc();}});
+document.addEventListener('change',e=>{if(e.target.id==='cHeavy')updateCalc();});
+
+const STATES={active:['En marche','ok'],activating:['Démarrage…','warn'],deactivating:['Arrêt…','warn'],inactive:['Arrêté','bad'],failed:['En échec','bad'],unknown:['Inconnu','warn']};
+async function refreshStatus(){
+  if(!online)return;
+  try{status=await api('/api/status');const [l,c]=STATES[status.state]||[status.state,'warn'];
+    $('#srvPill').textContent=(status.updating?'Mise à jour… · ':'')+'Serveur : '+l;$('#srvPill').className='pill '+c;
+    $('#verInfo').textContent=`${status.product} ${status.version}`+(status.build?` · FXServer ${status.build}`:'');
+    if($('#dState')){$('#dState').textContent=l;
+      $('#dInst').textContent=!status.installed?'⚠ FXServer non installé : cliquez sur « Mettre à jour ».':status.deployed?'Base RP déployée ('+((status.install||{}).MCIE_FRAMEWORK==='qbcore'?'QBCore':'ESX Legacy')+')':'⚠ À terminer : assistant txAdmin (onglet Démarrage)';
+      const s=status.system||{};
+      if(s.ramTotal){const u=s.ramTotal-s.ramAvailable,pc=u/s.ramTotal*100;$('#dRam').textContent=`${(u/GB).toFixed(1)} / ${(s.ramTotal/GB).toFixed(1)} Go`;const b=$('#dRamBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>80?'var(--warn)':'var(--ok)';
+        $('#dRamTxt').textContent=(s.gameMemory?`FXServer : ${(s.gameMemory/GB).toFixed(1)} Go. `:'')+(s.dbMemory?`MariaDB : ${(s.dbMemory/GB).toFixed(1)} Go. `:'')+(s.swapTotal?`Swap : ${(s.swapTotal/GB).toFixed(1)} Go.`:'Pas de swap.');}
+      if(s.diskTotal){const u=s.diskTotal-s.diskFree,pc=u/s.diskTotal*100;$('#dDisk').textContent=`${(s.diskFree/GB).toFixed(0)} Go libres`;const b=$('#dDiskBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>80?'var(--warn)':'var(--ok)';}
+      $('#dCpu').textContent=`${s.cpus||'?'} cœur(s)`+(s.load!==undefined?` · charge ${s.load.toFixed(2)}`:'');
+      const tx=`http://${location.hostname}:${status.txadminPort}`;$('#txLink').href=tx;$('#txLink').textContent=tx;
+      $('#dBuild').textContent=`FXServer installé : ${status.build||'?'} — mise à jour vers la version recommandée par Cfx.re (serveur arrêté, ancienne version gardée).`;
+      $('#dPaths').innerHTML=`FXServer : ${esc(status.fxDir)}<br>txAdmin : ${esc(status.txData)}<br>server.cfg : ${esc(status.cfgPath||'(après l\'assistant txAdmin)')}`;
+      updateCalc();}
+  }catch(e){$('#srvPill').textContent='Panneau injoignable';$('#srvPill').className='pill bad';}
+}
+async function srv(action){
+  if(action==='stop'&&!confirm('Arrêter le serveur GTA RP ? Les joueurs seront déconnectés.'))return;
+  try{toast('Commande envoyée…');const r=await api('/api/server',{action});toast(r.message,'ok');}catch(e){toast(e.message,'err');}
+  setTimeout(refreshStatus,1500);
+}
+
+/* ======================================================================
+   Chargement, enregistrement
+   ====================================================================== */
+async function load(){
+  try{status=await api('/api/status');online=true;
+    const c=await api('/api/config');parseCfg(c.cfg);$('#hdrSub').textContent=c.path?'· '+c.path:'';
+  }catch(e){online=false;$('#srvPill').textContent='Mode hors ligne';$('#srvPill').className='pill';
+    $('#verInfo').textContent='MCIE GTA RP Manager 1.0.3 — hors ligne';
+    parseCfg('# server.cfg — importez votre fichier\nendpoint_add_tcp "0.0.0.0:30120"\nendpoint_add_udp "0.0.0.0:30120"\nsv_hostname "MCIE GTA RP"\nsv_maxclients 15\nset onesync on\nsets locale "fr-FR"\n');
+    if(location.protocol.startsWith('http'))toast('API injoignable : '+e.message,'err');}
+  render();setDirty(false);refreshStatus();
+  if(online)setInterval(refreshStatus,5000);
+}
+function syncRaw(){if(curTab==='files'&&$('#rawCfg'))parseCfg($('#rawCfg').value);}
+async function save(restart){
+  if(!online)return;syncRaw();
+  if(!getC('sv_licenseKey')&&!confirm('Aucune clé de licence (sv_licenseKey) : le serveur ne démarrera pas. Enregistrer quand même ?'))return;
+  try{if(restart)toast('Enregistrement puis redémarrage…');
+    const r=await api('/api/config',{cfg:serCfg(),restart});toast(r.message+(r.backup?' (copie '+r.backup+')':''),'ok');setDirty(false);refreshStatus();}catch(e){toast(e.message,'err');}
+}
+function importFile(){$('#fileIn').click();}
+$('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;parseCfg(await f.text());setDirty(true);render();toast(`« ${f.name} » importé`,'ok');});
+function exportFile(){syncRaw();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serCfg()],{type:'text/plain'}));a.download='server.cfg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('server.cfg exporté','ok');}
+load();
+</script>
+</body>
+</html>

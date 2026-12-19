@@ -1,0 +1,104 @@
+Template: mcie/welcome
+Type: note
+Description: Bienvenue dans MCIE Dedicated Server Volume 1
+ Ce support installe Debian 13 puis, au premier démarrage, jusqu'à trois
+ serveurs de jeu dédiés, indépendants, sur la même machine :
+  - ARK: Survival Evolved   (panneau web, port 9090)
+  - 7 Days to Die           (panneau web, port 8090)
+  - GTA RP, avec FiveM      (panneau web, port 7090)
+ et le portail d'administration commun (port 6090), d'où chaque serveur se
+ démarre et s'arrête séparément.
+ .
+ Base proposée : 20 joueurs sur chaque serveur.
+ Les écrans suivants calculent la configuration nécessaire pour faire
+ tourner les serveurs choisis EN MÊME TEMPS.
+ .
+ Connexion Internet indispensable : les serveurs sont téléchargés
+ au premier démarrage (environ 35 Go pour les trois).
+
+Template: mcie/servers
+Type: multiselect
+Choices-C: ark, 7d2d, gtarp
+Choices: ARK: Survival Evolved, 7 Days to Die, GTA RP (FiveM)
+Default: ark, 7d2d, gtarp
+Description: Serveurs à installer :
+ Cochez avec la barre d'espace. Les trois sont proposés par défaut.
+ Un serveur non coché pourra être ajouté plus tard
+ (sudo sh /opt/mcie-ds-installer/install.sh --servers <nom>).
+
+Template: mcie/ark_players
+Type: string
+Default: 20
+Description: ARK: Survival Evolved — nombre de joueurs (1 à 255) :
+ 20 par défaut. Chaque joueur consomme 100 à 150 Mo de RAM.
+
+Template: mcie/ark_map
+Type: select
+Choices-C: TheIsland, TheCenter, ScorchedEarth_P, Ragnarok, Aberration_P, Extinction, Valguero_P, Genesis, CrystalIsles, Gen2, LostIsland, Fjordur
+Choices: The Island (4.5 Go), The Center (4 Go), Scorched Earth (4 Go), Ragnarok (5 Go), Aberration (4 Go), Extinction (4 Go), Valguero (4 Go), Genesis partie 1 (6 Go), Crystal Isles (6.5 Go), Genesis partie 2 (12.5 Go), Lost Island (7 Go), Fjordur (5 Go)
+Default: TheIsland
+Description: ARK: Survival Evolved — carte (mémoire occupée par la carte seule) :
+
+Template: mcie/sd_crossplay
+Type: boolean
+Default: false
+Description: 7 Days to Die — accueillir des joueurs PS5 et Xbox Series (cross-play) ?
+ Le cross-play impose 8 joueurs maximum, l'anti-triche, aucun mod et un
+ monde de 8K maximum. Répondez « Non » pour 20 joueurs (PC Steam).
+
+Template: mcie/sd_players
+Type: string
+Default: 20
+Description: 7 Days to Die — nombre de joueurs (${MAXP} maximum) :
+ 20 par défaut (8 au maximum avec le cross-play). Chaque joueur consomme
+ 200 à 400 Mo de RAM.
+
+Template: mcie/sd_world
+Type: select
+Choices-C: Navezgane, RWG:6144, RWG:8192, RWG:10240
+Choices: Navezgane, carte fixe 6K (4 Go), Monde aléatoire 6K (4 Go), Monde aléatoire 8K (5 Go), Monde aléatoire 10K (6 Go)
+Default: Navezgane
+Description: 7 Days to Die — monde (mémoire occupée par le monde chargé) :
+
+Template: mcie/gta_players
+Type: string
+Default: 20
+Description: GTA RP — nombre de joueurs (places du serveur) :
+ 20 par défaut, modifiable ensuite dans le panneau. Jusqu'à 48 places avec
+ la clé de licence gratuite (portal.cfx.re) ; au-delà, abonnement Cfx.re.
+
+Template: mcie/gta_framework
+Type: select
+Choices-C: esx, qbcore
+Choices: ESX Legacy (la plus répandue sur les serveurs RP français), QBCore (plus récente)
+Default: esx
+Description: GTA RP — base RP (framework) :
+
+Template: mcie/requirements
+Type: note
+Description: Configuration nécessaire pour ces serveurs EN MÊME TEMPS
+ ${DARK}
+ ${DSD}
+ ${DGTA}
+ Debian 13 : 1 Go
+ .
+ MÉMOIRE : ${RAMMIN} Go minimum, ${RAMREC} Go conseillés (${RAMSTD} Go de RAM)
+ PROCESSEUR : ${CPUMIN} cœurs minimum, ${CPUREC} conseillés, fréquence élevée
+ DISQUE : ${DISKMIN} Go minimum, ${DISKREC} Go conseillés sur SSD
+ .
+ Cette machine : ${RAMHAVE} Go de RAM, ${CPUS} cœur(s).
+ ${VERDICT}
+ .
+ Un serveur arrêté ne consomme pas de mémoire : avec moins de RAM, faites
+ tourner les serveurs l'un après l'autre depuis le portail (port 6090).
+
+Template: mcie/lowram
+Type: boolean
+Default: false
+Description: Mémoire insuffisante : continuer quand même ?
+ Cette machine a ${RAMHAVE} Go de RAM alors que ${RAMMIN} Go sont nécessaires
+ pour faire tourner les serveurs choisis en même temps.
+ .
+ « Non » : revenir au choix des serveurs et des joueurs.
+ « Oui » : continuer. Vous pourrez faire tourner les serveurs l'un après
+ l'autre ; un fichier d'échange (swap) sera proposé au premier démarrage.

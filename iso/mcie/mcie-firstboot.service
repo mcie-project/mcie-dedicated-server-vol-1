@@ -1,0 +1,21 @@
+[Unit]
+Description=MCIE Dedicated Server Volume 1 - assistant du premier démarrage
+After=network-online.target systemd-user-sessions.service keyboard-setup.service console-setup.service
+Wants=network-online.target
+Before=getty@tty1.service
+ConditionPathExists=!/etc/mcie-ds/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/opt/mcie-ds-installer/iso/mcie-firstboot.sh
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TimeoutSec=0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

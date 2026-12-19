@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCIE Dedicated Server Volume 1 — administration</title>
+<style>
+:root{--bg:#0b0b12;--card:#14141f;--line:#262636;--text:#ececf3;--mute:#9a9ab0;--gold:#ffd666;--ok:#3ddc84;--bad:#ff5d6c;--warn:#ffb648;
+--ark:#f5b041;--sdtd:#e74c3c;--gta:#e056fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:relative;height:210px;background:#000 url(assets/banner.jpg) center/cover;border-bottom:1px solid var(--line)}
+header .bar{position:absolute;left:0;right:0;bottom:0;padding:10px 24px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header .bar b{font-size:13px;color:var(--mute);font-weight:500}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+h2{font-size:18px;margin:30px 0 12px;color:var(--gold);font-weight:700}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.card.srv:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.card h3{margin:0 0 4px;font-size:18px}
+.muted{color:var(--mute);font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.pill.on{color:var(--ok);border-color:#1f6f44;background:#0f2a1c}.pill.off{color:var(--bad);border-color:#6f1f2a;background:#2a0f14}
+.pill.na{color:var(--mute);border-color:var(--line)}.pill.mid{color:var(--warn);border-color:#6f5a1f;background:#2a220f}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:12px 0;font-size:13.5px}dt{color:var(--mute)}dd{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,a.btn{font:inherit;font-size:13.5px;border-radius:9px;padding:7px 13px;border:1px solid var(--line);background:#1c1c2a;color:var(--text);cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--gold)}button:disabled{opacity:.45;cursor:default}
+a.btn.main{background:var(--c);color:#111;border-color:transparent;font-weight:700}
+label.sw{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px;cursor:pointer}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat .v{font-size:22px;font-weight:700}.meter{height:7px;background:#232333;border-radius:9px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.calc fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.calc legend{padding:0 6px;font-weight:700}
+input[type=number],select{background:#0c0c14;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;width:100%}
+.res{margin-top:14px;padding:14px 16px;border-radius:12px;background:#10101a;border:1px solid var(--line)}
+.res .big{font-size:20px;font-weight:700}
+#toast{position:fixed;right:18px;bottom:18px;max-width:420px;padding:12px 16px;border-radius:12px;background:#1c1c2a;border:1px solid var(--line);display:none}
+footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:40px}
+</style>
+</head>
+<body>
+<header><div class="bar"><b id="hostinfo">Chargement…</b><b id="ver"></b></div></header>
+<main>
+  <div class="stats" id="stats"></div>
+
+  <h2>Les serveurs de la solution</h2>
+  <p class="muted">Chaque serveur est indépendant : vous pouvez en faire tourner un seul, deux ou les trois, et choisir lesquels démarrent automatiquement avec la machine. Les réglages de chaque jeu se font dans son propre panneau.</p>
+  <div class="grid" id="servers"></div>
+
+  <h2>Faire tourner plusieurs serveurs en même temps : calculateur</h2>
+  <p class="muted">Cochez les serveurs qui tourneront en même temps. Le calcul additionne les besoins de chaque jeu ; Debian n'est compté qu'une fois. Valeurs de base : 20 joueurs par serveur.</p>
+  <div class="calc">
+    <fieldset><legend><label><input type="checkbox" id="kArk" checked> ARK: Survival Evolved</label></legend>
+      Joueurs <input type="number" id="pArk" min="1" max="255" value="20">
+      Carte <select id="mArk"><option value="4.5">The Island (4,5 Go)</option><option value="4">The Center, Scorched Earth, Aberration, Extinction, Valguero (4 Go)</option><option value="5">Ragnarok, Fjordur (5 Go)</option><option value="6">Genesis 1 (6 Go)</option><option value="6.5">Crystal Isles (6,5 Go)</option><option value="7">Lost Island (7 Go)</option><option value="12.5">Genesis 2 (12,5 Go)</option></select>
+    </fieldset>
+    <fieldset><legend><label><input type="checkbox" id="kSd" checked> 7 Days to Die</label></legend>
+      Joueurs <input type="number" id="pSd" min="1" max="100" value="20">
+      Monde <select id="mSd"><option value="4">Navezgane ou aléatoire 6K (4 Go)</option><option value="5">Aléatoire 8K (5 Go)</option><option value="6">Aléatoire 10K (6 Go)</option></select>
+    </fieldset>
+    <fieldset><legend><label><input type="checkbox" id="kGta" checked> GTA RP (FiveM)</label></legend>
+      Joueurs <input type="number" id="pGta" min="1" max="2048" value="20">
+      Contenu <select id="mGta"><option value="2">Base RP + quelques scripts (2 Go)</option><option value="3.5">Beaucoup de cartes et véhicules ajoutés (3,5 Go)</option></select>
+    </fieldset>
+  </div>
+  <div class="res" id="calcRes"></div>
+
+  <h2>Diagnostic réseau</h2>
+  <div class="card" id="net"><span class="muted">Chargement…</span></div>
+  <p class="muted">« Délai dépassé » en ligne ? Testez d'abord sur le réseau local, puis depuis l'extérieur (4G/5G) : beaucoup de box ne permettent pas de joindre sa propre adresse publique depuis l'intérieur. Avec une Freebox et un routeur TP-Link, redirigez les ports sur les deux (voir le guide, section Dépannage).</p>
+
+  <h2>Ports</h2>
+  <table id="ports"><thead><tr><th>Serveur</th><th>À rediriger sur la box</th><th>Réseau local uniquement</th><th>Plateformes des joueurs</th></tr></thead><tbody></tbody></table>
+  <p class="muted">Ne redirigez jamais sur Internet les ports d'administration : 6090 (ce portail), 9090, 8090, 7090 (panneaux), ni ceux de la colonne « réseau local ».</p>
+
+  <footer>MCIE Dedicated Server Volume 1 · Debian 13 · <a href="https://github.com/mcie-project/mcie-dedicated-server-vol-1" style="color:var(--gold)">github.com/mcie-project/mcie-dedicated-server-vol-1</a></footer>
+</main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const COL={ark:'var(--ark)','7d2d':'var(--sdtd)',gtarp:'var(--gta)'};
+const DETAIL={ark:'Carte','7d2d':'Monde',gtarp:'Base RP'};
+const go=x=>(x/1073741824).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Go';
+const dur=s=>{if(!s)return '';const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
+function toast(t,ok=true){const e=$('#toast');e.textContent=t;e.style.borderColor=ok?'#1f6f44':'#6f1f2a';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',6000)}
+let LAST=null;
+async function load(){
+  try{const r=await fetch('api/status',{cache:'no-store'});LAST=await r.json();render(LAST)}catch(e){$('#hostinfo').textContent='Portail injoignable'}
+}
+function render(d){
+  const m=d.machine;
+  $('#hostinfo').textContent=`${m.nom} · ${m.coeurs} cœur(s) · ${go(m.ram_totale)} de RAM`;
+  $('#ver').textContent=`${d.produit} ${d.version}`;
+  const used=m.ram_totale-m.ram_dispo, dused=m.disque_total-m.disque_libre;
+  $('#stats').innerHTML=[
+    ['Mémoire utilisée',go(used)+' / '+go(m.ram_totale),used/m.ram_totale],
+    ['Disque utilisé',go(dused)+' / '+go(m.disque_total),dused/m.disque_total],
+    ['Charge processeur (1 min)',m.charge[0]+' pour '+m.coeurs+' cœur(s)',Math.min(1,m.charge[0]/m.coeurs)],
+    ['Fichier d\'échange (swap)',m.swap_total?go(m.swap_total-m.swap_libre)+' / '+go(m.swap_total):'aucun',m.swap_total?(m.swap_total-m.swap_libre)/m.swap_total:0]
+  ].map(([t,v,p])=>`<div class="card stat"><div class="muted">${t}</div><div class="v">${v}</div><div class="meter"><i style="width:${Math.round(p*100)}%;background:${p>.9?'var(--bad)':p>.75?'var(--warn)':'var(--gold)'}"></i></div></div>`).join('');
+  const host=location.hostname;
+  $('#servers').innerHTML=d.serveurs.map(s=>{
+    if(!s.installe) return `<div class="card srv" style="--c:${COL[s.id]}"><h3>${s.nom}</h3><span class="pill na">non installé</span>
+      <p class="muted">Pour l'ajouter : <code>sudo sh /opt/mcie-ds-installer/install.sh --servers ${s.id}</code> (voir le guide, section « Ajouter un serveur »).</p></div>`;
+    const j=s.jeu,p=s.panneau;
+    const st=j.actif?'<span class="pill on">en marche</span>':(j.etat==='activating'?'<span class="pill mid">démarrage…</span>':'<span class="pill off">arrêté</span>');
+    return `<div class="card srv" style="--c:${COL[s.id]}"><h3>${s.nom}</h3>${st}
+      <dl><dt>Mémoire</dt><dd>${j.actif?go(j.memoire):'—'}</dd>
+      <dt>En marche depuis</dt><dd>${j.actif?dur(j.depuis):'—'}</dd>
+      <dt>Joueurs (installation)</dt><dd>${s.joueurs||'—'}</dd>
+      <dt>${DETAIL[s.id]}</dt><dd>${({esx:'ESX Legacy',qbcore:'QBCore'})[s.detail]||s.detail||'—'}</dd>
+      <dt>Panneau</dt><dd>${p.actif?'en ligne':'arrêté'} · port ${s.port_panneau}</dd></dl>
+      <div class="btns">
+        <a class="btn main" href="http://${host}:${s.port_panneau}/" target="_blank" rel="noopener">Ouvrir le panneau ${s.port_panneau}</a>
+        <button data-id="${s.id}" data-a="start" ${j.actif?'disabled':''}>Démarrer</button>
+        <button data-id="${s.id}" data-a="restart" ${j.actif?'':'disabled'}>Redémarrer</button>
+        <button data-id="${s.id}" data-a="stop" ${j.actif?'':'disabled'}>Arrêter</button>
+      </div>
+      <label class="sw"><input type="checkbox" data-id="${s.id}" data-auto ${j.auto?'checked':''}> Démarrer automatiquement avec la machine</label></div>`;
+  }).join('');
+  $('#ports tbody').innerHTML=d.serveurs.map(s=>`<tr><td>${s.nom}</td><td>${s.ports_jeu}</td><td>${s.port_panneau}/TCP (panneau), ${s.local}</td><td>${s.plateformes}</td></tr>`).join('')
+    +'<tr><td>Ce portail</td><td>—</td><td>6090/TCP</td><td>—</td></tr>';
+}
+async function act(id,action,btn){
+  if(action==='stop'&&!confirm('Arrêter ce serveur ? Les joueurs connectés seront déconnectés.'))return;
+  if(btn)btn.disabled=true;
+  try{const r=await fetch('api/serveur',{method:'POST',headers:{'Content-Type':'application/json','X-MCIE-Portail':'1'},body:JSON.stringify({id,action})});
+    const j=await r.json();toast(j.message||j.erreur,j.ok)}catch(e){toast('Erreur : '+e,false)}
+  setTimeout(load,1500);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)act(b.dataset.id,b.dataset.a,b)});
+document.addEventListener('change',e=>{const c=e.target.closest('input[data-auto]');if(c)act(c.dataset.id,c.checked?'enable':'disable')});
+
+// ---- calculateur : mêmes formules que les installeurs et le guide
+const STD=[4,8,12,16,24,32,48,64,96,128,192,256];
+function calc(){
+  const f=(id)=>Number($(id).value)||0, on=id=>$(id).checked;
+  let mn=1,rc=1,lines=[],n=0,c=0,dmin=10,drec=10,min8=false;
+  if(on('#kArk')){const b=f('#mArk'),p=f('#pArk');mn+=b+p*.10;rc+=b+p*.15;n++;c+=2;dmin+=30;drec+=50;lines.push(`ARK : ${(b+p*.10).toFixed(1)} à ${(b+p*.15).toFixed(1)} Go`)}
+  if(on('#kSd')){const b=f('#mSd'),p=f('#pSd');mn+=b+p*.2;rc+=b+p*.4;n++;c+=4;dmin+=50;drec+=90;min8=true;lines.push(`7 Days to Die : ${(b+p*.2).toFixed(1)} à ${(b+p*.4).toFixed(1)} Go`)}
+  if(on('#kGta')){const b=f('#mGta'),p=f('#pGta');mn+=b+p*.1;rc+=b+p*.2;n++;c+=2;dmin+=30;drec+=50;lines.push(`GTA RP : ${(b+p*.1).toFixed(1)} à ${(b+p*.2).toFixed(1)} Go`)}
+  if(!lines.length){$('#calcRes').innerHTML='<span class="muted">Cochez au moins un serveur.</span>';return}
+  rc=Math.max(rc*1.25,min8?8:4);
+  const std=STD.find(x=>x>=rc*0.95)||Math.ceil(rc);
+  const have=LAST?LAST.machine.ram_totale/1073741824:0;
+  const v=!have?'':have>=rc*0.95?'<span class="pill on">cette machine convient</span>':have>=mn?'<span class="pill mid">suffisant pour démarrer, sans marge</span>':'<span class="pill off">mémoire insuffisante</span>';
+  $('#calcRes').innerHTML=`${lines.join(' · ')} · Debian : 1 Go<br>
+   <span class="big">Minimum : ${mn.toFixed(1)} Go · Conseillé : ${rc.toFixed(1)} Go (soit ${std} Go de RAM)</span> ${v}<br>
+   Processeur 64 bits : ${c} cœurs minimum, ${c+2} conseillés (fréquence élevée) · Disque : ${dmin} Go minimum, ${drec} Go conseillés sur SSD.`;
+}
+document.querySelectorAll('.calc input,.calc select').forEach(e=>e.addEventListener('input',calc));
+async function net(){
+  try{const r=await fetch('api/reseau',{cache:'no-store'});const n=await r.json();
+    $('#net').innerHTML=`<dl><dt>Adresse locale du serveur</dt><dd>${n.ip_locale||'?'} <span class="muted">(à utiliser pour les redirections de ports et les tests en LAN)</span></dd>
+      <dt>Adresse publique</dt><dd>${n.ip_publique||'inconnue'} <span class="muted">(à donner aux joueurs ; à tester depuis l'extérieur)</span></dd></dl>`+
+      (n.serveurs.length?'<table><thead><tr><th>Serveur</th><th>Ports du jeu ouverts sur cette machine</th></tr></thead><tbody>'+n.serveurs.map(s=>`<tr><td>${s.nom}${s.actif?'':' <span class="pill off">arrêté</span>'}</td><td>${s.ports.map(p=>`<span class="pill ${p.ouvert?'on':(s.actif?'mid':'na')}">${p.port}/${p.proto} ${p.ouvert?'à l\'écoute':'fermé'}</span>`).join(' ')}</td></tr>`).join('')+'</tbody></table><p class="muted">« À l\'écoute » : le serveur est prêt. Si les joueurs extérieurs n\'arrivent pas à se connecter, le blocage vient des redirections de la box ou du routeur.</p>':'<span class="muted">Aucun serveur installé.</span>');
+  }catch(e){$('#net').textContent='Diagnostic indisponible.'}
+}
+load().then(calc);net();setInterval(load,10000);setInterval(net,30000);
+</script>
+</body>
+</html>

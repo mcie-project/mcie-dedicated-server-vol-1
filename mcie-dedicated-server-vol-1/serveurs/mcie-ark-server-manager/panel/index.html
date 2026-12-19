@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCIE ARK Server Manager</title>
+<style>
+:root{--bg:#0e0b14;--panel:#17121f;--panel2:#211a2c;--line:#2e2540;--text:#efe8f3;--muted:#a197ad;--acc:#f39c3d;--acc2:#ffbf6b;--ok:#4cc472;--bad:#f2605a;--warn:#e0b040;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--acc2)}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;min-height:53px;background:rgba(23,18,31,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.4px;font-size:15px;display:flex;align-items:center;gap:8px}
+.logo .mark{width:40px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ffbf6b,#c2412f);display:grid;place-items:center;color:#1b0d05;font-size:10.5px;font-weight:900;letter-spacing:.5px}
+.logo small{color:var(--muted);font-weight:500;letter-spacing:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--ok);border-color:#285b3a}.pill.bad{color:var(--bad);border-color:#6b2c2c}.pill.warn{color:var(--warn);border-color:#665120}
+.spacer{flex:1}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 13px;font:inherit;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#4a3c60}
+button.primary{background:var(--acc);color:#221204;border-color:var(--acc);font-weight:650}
+button.primary:hover{background:var(--acc2)}
+button.danger{color:var(--bad)}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 53px)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:12px 10px;position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto}
+nav input{margin-bottom:10px}
+nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;color:var(--muted);text-decoration:none;cursor:pointer;user-select:none}
+nav a:hover{background:var(--panel2);color:var(--text)}
+nav a.active{background:var(--panel2);color:var(--acc2);font-weight:650}
+nav a .ic{width:18px;text-align:center}
+nav .sep{height:1px;background:var(--line);margin:8px 4px}
+nav .ver{color:var(--muted);font-size:11.5px;padding:8px 10px}
+main{padding:0 0 90px}
+.hero{height:170px;background:url(assets/banner.jpg) center 70%/cover;position:relative;border-bottom:1px solid var(--line)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,11,20,0) 30%,rgba(14,11,20,.95))}
+.hero div{position:absolute;left:28px;bottom:16px;z-index:1}
+.hero h1{font-size:24px;margin:0;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.hero p{margin:2px 0 0;color:#e6d8ee;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.content{padding:22px 28px;max-width:1120px}
+h1.t{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.group h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+.row{display:grid;grid-template-columns:1fr 230px;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .lbl{font-weight:550}
+.row .help{color:var(--muted);font-size:12.5px}
+.row .key{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#6e6280}
+.row.set .lbl::after{content:"  ●";color:var(--acc);font-size:10px;vertical-align:middle}
+.row.wide{grid-template-columns:1fr}
+input,select,textarea{background:#0b0910;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+input::placeholder{color:#6e6280}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical}
+.sw{position:relative;display:inline-block;width:46px;height:26px}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#3a3048;border-radius:99px;transition:.15s;cursor:pointer}
+.sw span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::before{transform:translateX(20px)}
+.ctrl{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.ctrl .def{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.panel{display:none}.panel.show{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.card .big{font-size:24px;font-weight:750}
+.card .small{color:var(--muted);font-size:12.5px}
+.card .btns button{padding:6px 10px;font-size:13px}
+.bar{height:8px;background:#2b2238;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+pre.log{background:#0b0910;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:420px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all;margin:0}
+.notice{border:1px solid #5a4520;background:#2a2112;color:#f3d9a8;border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.notice.info{border-color:#3a3160;background:#1d1830;color:#d9d0f3}
+.notice.ok{border-color:#285b3a;background:#132619;color:#bfe9cc}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td input{min-width:70px}
+.mods .m{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+#toast div{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--acc);padding:10px 14px;border-radius:10px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast div.err{border-left-color:var(--bad)}#toast div.ok{border-left-color:var(--ok)}
+.dirty{display:none}.dirty.on{display:inline-block}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px}
+.calc label{font-size:12px;color:var(--muted)}
+.ramres{padding:0 16px 16px}
+.ramres .big{font-size:22px;font-weight:750}
+@media (max-width:820px){.layout{grid-template-columns:1fr}nav{position:static;height:auto}.row{grid-template-columns:1fr}.calc{grid-template-columns:1fr}.ctrl{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="mark">MCIE</div>ARK Server Manager <small id="hdrSub"></small></div>
+  <span class="pill" id="srvPill">…</span>
+  <span class="pill warn dirty" id="dirtyPill">Modifications non enregistrées</span>
+  <div class="spacer"></div>
+  <button onclick="importFiles()" title="Importer GameUserSettings.ini / Game.ini">Importer</button>
+  <button onclick="exportFiles()" title="Télécharger les fichiers .ini">Exporter</button>
+  <button class="online-only" onclick="save(false)">Enregistrer</button>
+  <button class="primary online-only" onclick="save(true)">Enregistrer et redémarrer</button>
+  <input type="file" id="fileIn" accept=".ini,.txt" multiple hidden>
+</header>
+<div class="layout">
+<nav id="nav">
+  <input id="search" placeholder="🔍 Rechercher un réglage…" autocomplete="off">
+  <div id="navLinks"></div>
+  <div class="sep"></div>
+  <div class="ver" id="verInfo"></div>
+</nav>
+<main>
+  <div class="hero"><div><h1>MCIE ARK Server Manager</h1><p>Configuration simple et complète de votre serveur ARK: Survival Evolved</p></div></div>
+  <div class="content" id="content"></div>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ======================================================================
+   Modèle INI : conserve l'ordre, les commentaires et les clés inconnues
+   ====================================================================== */
+function parseIni(text){
+  const secs=[{name:null,lines:[]}];let cur=secs[0];
+  for(const raw of String(text||'').replace(/\r/g,'').split('\n')){
+    const t=raw.trim(), m=t.match(/^\[(.+)\]$/);
+    if(m){cur={name:m[1],lines:[]};secs.push(cur);continue;}
+    const i=raw.indexOf('=');
+    if(i>0 && !/^[;#]/.test(t)) cur.lines.push({k:raw.slice(0,i).trim(),v:raw.slice(i+1).trim()});
+    else cur.lines.push({raw});
+  }
+  return secs;
+}
+function serIni(secs){
+  const out=[];
+  for(const s of secs){
+    if(s.name!==null){ if(out.length && out[out.length-1]!=='') out.push(''); out.push('['+s.name+']'); }
+    for(const l of s.lines) out.push('raw' in l ? l.raw : l.k+'='+l.v);
+  }
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+}
+const lc=s=>String(s).toLowerCase();
+function getIni(secs,sec,key){
+  for(const s of secs) if(s.name!==null && lc(s.name)===lc(sec))
+    for(const l of s.lines) if(l.k!==undefined && lc(l.k)===lc(key)) return l.v;
+  return undefined;
+}
+function setIni(secs,sec,key,val){
+  if(val===null||val===undefined){
+    for(const s of secs) if(s.name!==null && lc(s.name)===lc(sec)) s.lines=s.lines.filter(l=>!(l.k!==undefined && lc(l.k)===lc(key)));
+    return;
+  }
+  for(const s of secs) if(s.name!==null && lc(s.name)===lc(sec))
+    for(const l of s.lines) if(l.k!==undefined && lc(l.k)===lc(key)){ l.v=String(val); return; }
+  let s=secs.find(x=>x.name!==null && lc(x.name)===lc(sec));
+  if(!s){ s={name:sec,lines:[]}; secs.push(s); }
+  let i=s.lines.length; while(i>0 && 'raw' in s.lines[i-1] && s.lines[i-1].raw.trim()==='') i--;
+  s.lines.splice(i,0,{k:key,v:String(val)});
+}
+
+/* ======================================================================
+   Définition des réglages
+   ====================================================================== */
+const SS='ServerSettings', SESS='SessionSettings', GS='/Script/Engine.GameSession', MOTD='MessageOfTheDay', GM='/script/shootergame.shootergamemode';
+const F=[];
+const add=(tab,group,file,sec,key,label,type,def,help,x={})=>F.push(Object.assign({tab,group,file,sec,key,label,type,def,help},x));
+const num=(t,g,f,s,k,l,d,h,x)=>add(t,g,f,s,k,l,'number',d,h,x);
+const bool=(t,g,f,s,k,l,d,h,x)=>add(t,g,f,s,k,l,'bool',d,h,x);
+const txt=(t,g,f,s,k,l,d,h,x)=>add(t,g,f,s,k,l,'text',d,h,x);
+const G='gus', GA='game';
+
+// --- Général
+txt('general','Identité','gus',SESS,'SessionName','Nom du serveur','','Nom affiché dans la liste des serveurs.');
+num('general','Identité',G,GS,'MaxPlayers','Joueurs maximum',70,'Nombre de places. Pensez à la RAM : voir le calculateur du tableau de bord.',{min:1,max:255,step:1});
+add('general','Identité',G,MOTD,'Message','Message du jour','textarea','','Affiché à la connexion. Retour à la ligne = \\n.');
+num('general','Identité',G,MOTD,'Duration','Durée du message (s)',20,'',{min:1,step:1});
+add('general','Mots de passe',G,SS,'ServerPassword','Mot de passe pour rejoindre','password','','Laisser vide pour un serveur public.');
+add('general','Mots de passe',G,SS,'ServerAdminPassword','Mot de passe administrateur','password','','Indispensable pour les commandes admin et la console RCON du panneau.');
+add('general','Mots de passe',G,SS,'SpectatorPassword','Mot de passe spectateur','password','','Optionnel.');
+bool('general','Mode de jeu',G,SS,'ServerPVE','Mode PvE',false,'Désactive les dégâts entre joueurs/tribus.');
+bool('general','Mode de jeu',G,SS,'ServerHardcore','Mode Hardcore',false,'Recommence au niveau 1 à chaque mort.');
+num('general','Mode de jeu',G,SS,'DifficultyOffset','Décalage de difficulté',1,'0 à 1. Avec la valeur ci-dessous, fixe le niveau des créatures.',{min:0,max:1,step:0.05});
+num('general','Mode de jeu',G,SS,'OverrideOfficialDifficulty','Difficulté (niveau max ÷ 30)',5,'5 = créatures sauvages jusqu\'au niveau 150 (comme les serveurs officiels).',{min:1,max:20,step:0.5});
+bool('general','Interface & confort',G,SS,'AllowThirdPersonPlayer','Vue à la 3e personne',false,'');
+bool('general','Interface & confort',G,SS,'ShowMapPlayerLocation','Position sur la carte',false,'Affiche la position du joueur sur sa carte.');
+bool('general','Interface & confort',G,SS,'ServerCrosshair','Réticule de visée',false,'');
+bool('general','Interface & confort',G,SS,'AllowHitMarkers','Marqueurs de coups',true,'');
+bool('general','Interface & confort',G,SS,'globalVoiceChat','Chat vocal global',false,'');
+bool('general','Interface & confort',G,SS,'proximityChat','Chat textuel de proximité',false,'');
+bool('general','Interface & confort',G,SS,'alwaysNotifyPlayerJoined','Annoncer les arrivées',false,'');
+bool('general','Interface & confort',G,SS,'alwaysNotifyPlayerLeft','Annoncer les départs',false,'');
+bool('general','Interface & confort',G,SS,'DisablePvEGamma','Interdire le gamma en PvE',false,'');
+bool('general','Interface & confort',G,SS,'EnablePvPGamma','Autoriser le gamma en PvP',false,'');
+num('general','Sauvegarde',G,SS,'AutoSavePeriodMinutes','Sauvegarde auto (minutes)',15,'Fréquence de sauvegarde du monde.',{min:1,step:1});
+
+// --- Taux
+num('rates','Expérience & récolte',G,SS,'XPMultiplier','Expérience (XP)',1,'Multiplicateur global d\'expérience.',{step:0.1,rate:'xp'});
+num('rates','Expérience & récolte',G,SS,'TamingSpeedMultiplier','Vitesse d\'apprivoisement',1,'',{step:0.1,rate:'tame'});
+num('rates','Expérience & récolte',G,SS,'HarvestAmountMultiplier','Quantité récoltée',1,'',{step:0.1,rate:'harvest'});
+num('rates','Expérience & récolte',G,SS,'HarvestHealthMultiplier','Durabilité des ressources',1,'Plus haut = plus de coups avant épuisement.',{step:0.1});
+num('rates','Expérience & récolte',G,SS,'ResourcesRespawnPeriodMultiplier','Délai de repousse des ressources',1,'Plus bas = repousse plus vite.',{step:0.1});
+num('rates','Expérience & récolte',G,SS,'ItemStackSizeMultiplier','Taille des piles d\'objets',1,'',{step:0.5});
+num('rates','Expérience détaillée',GA,GM,'KillXPMultiplier','XP par élimination',1,'',{step:0.1});
+num('rates','Expérience détaillée',GA,GM,'HarvestXPMultiplier','XP par récolte',1,'',{step:0.1});
+num('rates','Expérience détaillée',GA,GM,'CraftXPMultiplier','XP par fabrication',1,'',{step:0.1});
+num('rates','Expérience détaillée',GA,GM,'GenericXPMultiplier','XP passive',1,'',{step:0.1});
+num('rates','Expérience détaillée',GA,GM,'SpecialXPMultiplier','XP spéciale',1,'',{step:0.1});
+num('rates','Temps & monde',G,SS,'DayCycleSpeedScale','Vitesse du cycle jour/nuit',1,'',{step:0.1});
+num('rates','Temps & monde',G,SS,'DayTimeSpeedScale','Vitesse du jour',1,'',{step:0.1});
+num('rates','Temps & monde',G,SS,'NightTimeSpeedScale','Vitesse de la nuit',1,'',{step:0.1});
+num('rates','Temps & monde',GA,GM,'CropGrowthSpeedMultiplier','Croissance des cultures',1,'',{step:0.1});
+num('rates','Temps & monde',GA,GM,'GlobalSpoilingTimeMultiplier','Durée avant pourrissement',1,'',{step:0.1});
+num('rates','Temps & monde',GA,GM,'GlobalItemDecompositionTimeMultiplier','Durée des objets au sol',1,'',{step:0.1});
+num('rates','Temps & monde',GA,GM,'GlobalCorpseDecompositionTimeMultiplier','Durée des cadavres',1,'',{step:0.1});
+num('rates','Temps & monde',GA,GM,'FuelConsumptionIntervalMultiplier','Durée du carburant',1,'Plus haut = consomme moins vite.',{step:0.1});
+num('rates','Butin',GA,GM,'SupplyCrateLootQualityMultiplier','Qualité des caisses de ravitaillement',1,'1 à 5.',{step:0.1});
+num('rates','Butin',GA,GM,'FishingLootQualityMultiplier','Qualité du butin de pêche',1,'1 à 5.',{step:0.1});
+num('rates','Butin',GA,GM,'CustomRecipeEffectivenessMultiplier','Efficacité des recettes',1,'',{step:0.1});
+
+// --- Joueurs
+num('players','Survie',G,SS,'PlayerDamageMultiplier','Dégâts des joueurs',1,'',{step:0.1});
+num('players','Survie',G,SS,'PlayerResistanceMultiplier','Résistance des joueurs',1,'Plus bas = subit moins de dégâts.',{step:0.1});
+num('players','Survie',G,SS,'PlayerCharacterFoodDrainMultiplier','Consommation de nourriture',1,'',{step:0.1});
+num('players','Survie',G,SS,'PlayerCharacterWaterDrainMultiplier','Consommation d\'eau',1,'',{step:0.1});
+num('players','Survie',G,SS,'PlayerCharacterStaminaDrainMultiplier','Consommation d\'endurance',1,'',{step:0.1});
+num('players','Survie',G,SS,'PlayerCharacterHealthRecoveryMultiplier','Régénération de la santé',1,'',{step:0.1});
+num('players','Survie',G,SS,'OxygenSwimSpeedStatMultiplier','Vitesse de nage par point d\'oxygène',1,'',{step:0.1});
+bool('players','Tribus & règles',GA,GM,'bAllowUnlimitedRespecs','Réinitialisations illimitées (Mindwipe)',false,'');
+num('players','Tribus & règles',GA,GM,'MaxNumberOfPlayersInTribe','Joueurs max par tribu',0,'0 = illimité.',{min:0,step:1});
+bool('players','Tribus & règles',GA,GM,'bPvEDisableFriendlyFire','Pas de tir ami en PvE',false,'');
+bool('players','Tribus & règles',GA,GM,'bDisableFriendlyFire','Pas de tir ami en PvP',false,'');
+bool('players','Tribus & règles',GA,GM,'bUseSingleplayerSettings','Réglages « solo »',false,'Équilibrage adapté à un très petit nombre de joueurs.');
+
+// --- Dinos
+num('dinos','Créatures',G,SS,'DinoDamageMultiplier','Dégâts des créatures',1,'',{step:0.1});
+num('dinos','Créatures',G,SS,'DinoResistanceMultiplier','Résistance des créatures',1,'',{step:0.1});
+num('dinos','Créatures',G,SS,'DinoCountMultiplier','Densité de créatures sauvages',1,'Augmente aussi la RAM utilisée.',{step:0.1});
+num('dinos','Créatures',G,SS,'DinoCharacterFoodDrainMultiplier','Consommation de nourriture',1,'',{step:0.1});
+num('dinos','Créatures',G,SS,'DinoCharacterStaminaDrainMultiplier','Consommation d\'endurance',1,'',{step:0.1});
+num('dinos','Créatures',G,SS,'DinoCharacterHealthRecoveryMultiplier','Régénération de la santé',1,'',{step:0.1});
+num('dinos','Créatures',G,SS,'ServerAutoForceRespawnWildDinosInterval','Réapparition forcée des sauvages (s)',0,'0 = désactivé.',{min:0,step:3600});
+num('dinos','Créatures apprivoisées',G,SS,'MaxTamedDinos','Créatures apprivoisées max (serveur)',5000,'',{min:0,step:100});
+bool('dinos','Créatures apprivoisées',G,SS,'AllowFlyerCarryPvE','Volants peuvent porter en PvE',false,'');
+bool('dinos','Créatures apprivoisées',GA,GM,'bAllowFlyerSpeedLeveling','Monter la vitesse des volants',false,'');
+bool('dinos','Créatures apprivoisées',G,SS,'DisableDinoDecayPvE','Pas d\'abandon des créatures (PvE)',false,'');
+num('dinos','Créatures apprivoisées',G,SS,'PvEDinoDecayPeriodMultiplier','Délai d\'abandon des créatures (PvE)',1,'',{step:0.1});
+bool('dinos','Créatures apprivoisées',G,SS,'AllowRaidDinoFeeding','Nourrir les titanosaures',false,'');
+num('dinos','Créatures apprivoisées',GA,GM,'PoopIntervalMultiplier','Fréquence des excréments',1,'',{step:0.1});
+num('dinos','Créatures apprivoisées',GA,GM,'HairGrowthSpeedMultiplier','Pousse de la laine/poils',1,'',{step:0.1});
+
+// --- Élevage
+num('breeding','Reproduction',GA,GM,'MatingIntervalMultiplier','Délai entre accouplements',1,'Plus bas = plus souvent.',{step:0.05,rate:'matingInv'});
+num('breeding','Reproduction',GA,GM,'EggHatchSpeedMultiplier','Vitesse d\'éclosion / gestation',1,'',{step:0.5,rate:'breed'});
+num('breeding','Reproduction',GA,GM,'LayEggIntervalMultiplier','Délai de ponte (œufs non fécondés)',1,'Plus bas = plus souvent.',{step:0.1});
+num('breeding','Bébés',GA,GM,'BabyMatureSpeedMultiplier','Vitesse de croissance des bébés',1,'',{step:0.5,rate:'breed'});
+num('breeding','Bébés',GA,GM,'BabyFoodConsumptionSpeedMultiplier','Consommation des bébés',1,'',{step:0.1});
+num('breeding','Empreinte',GA,GM,'BabyCuddleIntervalMultiplier','Délai entre câlins',1,'Plus bas = plus souvent.',{step:0.05,rate:'cuddleInv'});
+num('breeding','Empreinte',GA,GM,'BabyCuddleGracePeriodMultiplier','Tolérance après un câlin',1,'',{step:0.1});
+num('breeding','Empreinte',GA,GM,'BabyImprintingStatScaleMultiplier','Bonus de l\'empreinte',1,'',{step:0.1});
+num('breeding','Empreinte',GA,GM,'BabyImprintAmountMultiplier','Gain d\'empreinte par câlin',1,'',{step:0.1});
+bool('breeding','Empreinte',GA,GM,'AllowAnyoneBabyImprintCuddle','Tout le monde peut câliner',false,'');
+bool('breeding','Empreinte',GA,GM,'DisableImprintDinoBuff','Pas de bonus au cavalier',false,'');
+
+// --- Structures
+num('structures','Constructions',G,SS,'StructureDamageMultiplier','Dégâts des structures',1,'',{step:0.1});
+num('structures','Constructions',G,SS,'StructureResistanceMultiplier','Résistance des structures',1,'Plus bas = plus solide.',{step:0.1});
+num('structures','Constructions',G,SS,'TheMaxStructuresInRange','Structures max dans une zone',10500,'',{min:0,step:500});
+num('structures','Constructions',G,SS,'PerPlatformMaxStructuresMultiplier','Structures max sur plateformes',1,'',{step:0.1});
+num('structures','Constructions',GA,GM,'StructureDamageRepairCooldown','Délai avant réparation (s)',180,'',{min:0,step:10});
+bool('structures','Constructions',G,SS,'AlwaysAllowStructurePickup','Toujours pouvoir ramasser',false,'');
+bool('structures','Constructions',G,SS,'AllowCaveBuildingPvE','Construire dans les grottes (PvE)',false,'');
+bool('structures','Constructions',GA,GM,'bDisableStructurePlacementCollision','Placement sans collision',false,'');
+bool('structures','Constructions',G,SS,'ForceAllStructureLocking','Verrouiller toutes les structures',false,'');
+bool('structures','Constructions',G,SS,'EnableExtraStructurePreventionVolumes','Zones interdites supplémentaires',false,'');
+bool('structures','Abandon',G,SS,'DisableStructureDecayPvE','Pas d\'abandon des structures (PvE)',false,'');
+num('structures','Abandon',G,SS,'PvEStructureDecayPeriodMultiplier','Délai d\'abandon des structures (PvE)',1,'',{step:0.1});
+
+// --- Transferts (onglet Mods & cluster)
+bool('mods','Transferts entre serveurs',G,SS,'PreventDownloadSurvivors','Bloquer l\'arrivée de survivants',false,'');
+bool('mods','Transferts entre serveurs',G,SS,'PreventDownloadItems','Bloquer l\'arrivée d\'objets',false,'');
+bool('mods','Transferts entre serveurs',G,SS,'PreventDownloadDinos','Bloquer l\'arrivée de créatures',false,'');
+bool('mods','Transferts entre serveurs',G,SS,'NoTributeDownloads','Désactiver tous les transferts',false,'');
+bool('mods','Transferts entre serveurs',G,SS,'CrossARKAllowForeignDinoDownloads','Créatures d\'autres cartes',false,'');
+
+// --- Statistiques par niveau (tableau)
+const STATS=['Santé','Endurance','Torpeur','Oxygène','Nourriture','Eau','Température','Poids','Dégâts de mêlée','Vitesse','Fortitude','Vitesse de fabrication'];
+const STATKINDS=[['Player','Joueurs'],['DinoTamed','Apprivoisés'],['DinoTamed_Add','Apprivoisés (ajout)'],['DinoTamed_Affinity','Apprivoisés (affinité)'],['DinoWild','Sauvages']];
+STATS.forEach((n,i)=>STATKINDS.forEach(([k])=>add('stats','table',GA,GM,`PerLevelStatsMultiplier_${k}[${i}]`,n,'number',null,'',{stat:true})));
+
+const TABS=[
+  ['dashboard','📊','Tableau de bord'],['general','⚙️','Général'],['rates','📈','Taux'],['players','🧍','Joueurs'],
+  ['dinos','🦖','Créatures'],['breeding','🥚','Élevage'],['structures','🏠','Structures'],['stats','📐','Stats par niveau'],
+  ['mods','🧩','Mods & cluster'],['launch','🚀','Lancement'],['files','📄','Fichiers INI'],['rcon','💬','Console RCON'],['logs','📜','Journaux']];
+const MAPS=[['TheIsland','The Island',4.5],['TheCenter','The Center',4],['ScorchedEarth_P','Scorched Earth',4],['Ragnarok','Ragnarok',5],
+  ['Aberration_P','Aberration',4],['Extinction','Extinction',4],['Valguero_P','Valguero',4],['Genesis','Genesis : Partie 1',6],
+  ['CrystalIsles','Crystal Isles',6.5],['Gen2','Genesis : Partie 2',12.5],['LostIsland','Lost Island',7],['Fjordur','Fjordur',5]];
+
+/* ======================================================================
+   État
+   ====================================================================== */
+let model={gus:parseIni(''),game:parseIni('')};
+let launch={map:'TheIsland',customMap:'',port:7777,queryPort:27015,rcon:true,rconPort:27020,multihome:'',altSaveDir:'',noBattlEye:true,crossplay:false,clusterId:'',clusterDir:'',noTransferFromFiltering:false,forceCaveFlyers:false,automanagedmods:false,gameLog:false,extra:''};
+let online=false, status=null, dirty=false, curTab='dashboard';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg,kind=''){const d=document.createElement('div');d.className=kind;d.textContent=msg;$('#toast').append(d);setTimeout(()=>d.remove(),kind==='err'?9000:4500);}
+function setDirty(v){dirty=v;$('#dirtyPill').classList.toggle('on',v);}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+async function api(path,body){
+  const opt=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-ARK-Panel':'1'},body:JSON.stringify(body)};
+  const r=await fetch(path,opt); let j={}; try{j=await r.json();}catch(e){}
+  if(!r.ok) throw new Error(j.error||('Erreur '+r.status));
+  return j;
+}
+
+/* ======================================================================
+   Rendu
+   ====================================================================== */
+function fieldVal(f){ return getIni(model[f.file],f.sec,f.key); }
+function inputFor(f,idx){
+  const v=fieldVal(f);
+  if(f.type==='bool'){
+    const on = v===undefined ? !!f.def : lc(v)==='true';
+    return `<div class="ctrl"><label class="sw"><input type="checkbox" data-i="${idx}" ${on?'checked':''}><span></span></label></div>`;
+  }
+  if(f.type==='textarea'){
+    return `<textarea data-i="${idx}" rows="3" placeholder="(vide)">${esc((v||'').replace(/\\n/g,'\n'))}</textarea>`;
+  }
+  const t=f.type==='password'?'password':(f.type==='number'?'number':'text');
+  const ph=f.def===null||f.def===undefined||f.def===''?'défaut du jeu':'défaut : '+f.def;
+  const ex=f.type==='number'?` step="${f.step??'any'}" ${f.min!==undefined?`min="${f.min}"`:''} ${f.max!==undefined?`max="${f.max}"`:''}`:'';
+  const pwbtn=f.type==='password'?`<button class="ghost" type="button" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password'">👁</button>`:'';
+  return `<div class="ctrl"><input type="${t}" data-i="${idx}" value="${esc(v??'')}" placeholder="${esc(ph)}"${ex} autocomplete="off">${pwbtn}</div>`;
+}
+function rowHtml(f,idx){
+  const set=fieldVal(f)!==undefined;
+  const wide=f.type==='textarea';
+  return `<div class="row${set?' set':''}${wide?' wide':''}" data-row="${idx}" data-s="${esc(lc(f.label+' '+f.key+' '+f.help))}">
+    <div><div class="lbl">${esc(f.label)}</div>${f.help?`<div class="help">${esc(f.help)}</div>`:''}<div class="key">${esc(f.file==='gus'?'GameUserSettings.ini':'Game.ini')} › ${esc(f.key)}</div></div>
+    ${inputFor(f,idx)}</div>`;
+}
+function groupsHtml(tab){
+  const groups=[...new Set(F.filter(f=>f.tab===tab&&!f.stat).map(f=>f.group))];
+  return groups.map(g=>`<div class="group" data-g><h2>${esc(g)}</h2>${F.map((f,i)=>f.tab===tab&&f.group===g&&!f.stat?rowHtml(f,i):'').join('')}</div>`).join('');
+}
+const TITLES={
+  general:['Général','Nom, mots de passe, mode de jeu et confort.'],
+  rates:['Taux & multiplicateurs','Vitesse de progression. Laissez vide pour garder la valeur du jeu.'],
+  players:['Joueurs','Survie des personnages et règles des tribus.'],
+  dinos:['Créatures','Créatures sauvages et apprivoisées.'],
+  breeding:['Élevage','Reproduction, croissance des bébés et empreinte.'],
+  structures:['Structures','Constructions, limites et abandon.'],
+  stats:['Statistiques par niveau','Gain de chaque statistique par point attribué. Case vide = valeur du jeu.'],
+  mods:['Mods & cluster','Mods du Steam Workshop et transferts entre serveurs.'],
+  launch:['Lancement','Carte, ports et options de la ligne de commande.'],
+  files:['Fichiers INI','Édition directe des fichiers. Les modifications sont reprises dans les autres onglets.'],
+  rcon:['Console RCON','Commandes administrateur envoyées au serveur en marche.'],
+  logs:['Journaux','Journal du serveur ARK, du service et des mises à jour.'],
+};
+function head(tab){const t=TITLES[tab];return `<h1 class="t">${t[0]}</h1><p class="sub">${t[1]}</p>`;}
+
+function render(){
+  const nav=TABS.map(([id,ic,l])=>`<a data-tab="${id}" class="${id===curTab?'active':''}"><span class="ic">${ic}</span>${l}</a>`).join('');
+  $('#navLinks').innerHTML=nav;
+  const c=[];
+  c.push(`<section class="panel" id="p-dashboard">${dashboardHtml()}</section>`);
+  for(const id of ['general','players','dinos','structures']) c.push(`<section class="panel" data-fields id="p-${id}">${head(id)}${groupsHtml(id)}</section>`);
+  c.push(`<section class="panel" data-fields id="p-rates">${head('rates')}
+    <div class="presets"><span class="sub" style="margin:6px 4px 0 0">Préréglages :</span>
+    ${[1,2,3,5,10].map(x=>`<button onclick="preset(${x})">×${x}</button>`).join('')}
+    <button class="ghost" onclick="preset(0)">Tout remettre par défaut</button></div>${groupsHtml('rates')}</section>`);
+  c.push(`<section class="panel" data-fields id="p-breeding">${head('breeding')}${groupsHtml('breeding')}</section>`);
+  c.push(`<section class="panel" id="p-stats">${head('stats')}${statsHtml()}</section>`);
+  c.push(`<section class="panel" data-fields id="p-mods">${head('mods')}${modsHtml()}${groupsHtml('mods')}</section>`);
+  c.push(`<section class="panel" id="p-launch">${head('launch')}${launchHtml()}</section>`);
+  c.push(`<section class="panel" id="p-files">${head('files')}${filesHtml()}</section>`);
+  c.push(`<section class="panel" id="p-rcon">${head('rcon')}${rconHtml()}</section>`);
+  c.push(`<section class="panel" id="p-logs">${head('logs')}${logsHtml()}</section>`);
+  $('#content').innerHTML=c.join('');
+  showTab(curTab);
+  document.querySelectorAll('.online-only').forEach(b=>b.disabled=!online);
+}
+function showTab(id){
+  curTab=id; $('#search').value='';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.tab===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id==='p-'+id));
+  document.querySelectorAll('[data-row],[data-g]').forEach(e=>e.style.display='');
+  if(id==='files') fillFiles();
+  if(id==='logs') loadLogs();
+  if(id==='launch') updateCmd();
+  if(id==='dashboard') updateCalc();
+  window.scrollTo({top:0});
+}
+$('#navLinks').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a)showTab(a.dataset.tab);});
+$('#search').addEventListener('input',e=>{
+  const q=lc(e.target.value.trim());
+  if(!q){showTab(curTab);return;}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.hasAttribute('data-fields')));
+  document.querySelectorAll('[data-row]').forEach(r=>r.style.display=r.dataset.s.includes(q)?'':'none');
+  document.querySelectorAll('[data-g]').forEach(g=>g.style.display=[...g.querySelectorAll('[data-row]')].some(r=>r.style.display!=='none')?'':'none');
+  document.querySelectorAll('.panel[data-fields]').forEach(p=>{const vis=[...p.querySelectorAll('[data-g]')].some(g=>g.style.display!=='none');p.classList.toggle('show',vis);});
+});
+
+/* -------- saisie des champs */
+document.addEventListener('change',e=>{
+  const el=e.target; if(!el.dataset || el.dataset.i===undefined) return;
+  const f=F[+el.dataset.i]; let v;
+  if(f.type==='bool') v=el.checked?'True':'False';
+  else if(f.type==='textarea') v=el.value.trim()===''?null:el.value.replace(/\r?\n/g,'\\n');
+  else { v=el.value.trim(); if(v==='') v=null; }
+  setIni(model[f.file],f.sec,f.key,v);
+  const row=el.closest('[data-row]'); if(row) row.classList.toggle('set',v!==null);
+  setDirty(true);
+  if(f.key==='MaxPlayers'||f.key==='ActiveMods') updateCalc();
+});
+
+/* -------- préréglages */
+function preset(x){
+  const tags={xp:x,tame:x,harvest:x,breed:x,matingInv:x?1/x:null,cuddleInv:x?1/x:null};
+  for(const f of F){
+    if(!f.rate) continue;
+    let v=x===0?null:tags[f.rate];
+    if(v!==null) v=+v.toFixed(3);
+    setIni(model[f.file],f.sec,f.key,(x===1||x===0)?null:v);
+  }
+  if(x===0) for(const f of F) if(f.tab==='rates') setIni(model[f.file],f.sec,f.key,null);
+  setDirty(true); render(); showTab('rates');
+  toast(x===0?'Taux remis aux valeurs du jeu':`Préréglage ×${x} appliqué (XP, apprivoisement, récolte, élevage)`,'ok');
+}
+
+/* -------- stats */
+function statsHtml(){
+  let h=`<div class="group"><table><thead><tr><th>Statistique</th>${STATKINDS.map(k=>`<th>${k[1]}</th>`).join('')}</tr></thead><tbody>`;
+  STATS.forEach((n,i)=>{
+    h+=`<tr><td>${n}</td>`;
+    STATKINDS.forEach(([k])=>{
+      const idx=F.findIndex(f=>f.key===`PerLevelStatsMultiplier_${k}[${i}]`);
+      const v=fieldVal(F[idx]);
+      h+=`<td><input type="number" step="0.01" data-i="${idx}" value="${esc(v??'')}" placeholder="défaut"></td>`;
+    });
+    h+='</tr>';
+  });
+  return h+`</tbody></table></div><div class="notice info">Exemple : mettre 2 dans « Joueurs › Poids » double le poids gagné à chaque niveau. « Ajout » et « affinité » concernent le bonus reçu lors de l'apprivoisement.</div>`;
+}
+
+/* -------- mods */
+function getMods(){return (getIni(model.gus,SS,'ActiveMods')||'').split(',').map(s=>s.trim()).filter(Boolean);}
+function setMods(list){setIni(model.gus,SS,'ActiveMods',list.length?list.join(','):null);setDirty(true);$('#modList').innerHTML=modRows();updateCalc();}
+function modRows(){
+  const m=getMods();
+  if(!m.length) return `<div class="m"><span></span><span class="sub" style="margin:0">Aucun mod installé.</span><span></span></div>`;
+  return m.map((id,i)=>`<div class="m"><span class="sub" style="margin:0">${i+1}</span>
+    <span><span class="mono">${esc(id)}</span> · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">voir sur le Workshop</a></span>
+    <span class="btns"><button onclick="modMove(${i},-1)" ${i===0?'disabled':''}>↑</button><button onclick="modMove(${i},1)" ${i===m.length-1?'disabled':''}>↓</button><button class="danger" onclick="modDel(${i})">✕</button></span></div>`).join('');
+}
+function modsHtml(){
+  return `<div class="group mods"><h2>Mods actifs (ordre de chargement)</h2><div id="modList">${modRows()}</div>
+  <div class="m"><span></span><input id="modAdd" placeholder="ID du mod Steam Workshop (ex. 731604991) ou lien" onkeydown="if(event.key==='Enter')modAddGo()"><button class="primary" onclick="modAddGo()">Ajouter</button></div></div>
+  <div class="notice info">Les mods sont téléchargés par le serveur au démarrage si l'option « Gestion automatique des mods » est cochée dans l'onglet Lancement. Chaque mod consomme de la RAM en plus (comptez 200 à 500 Mo selon le mod).</div>`;
+}
+function modAddGo(){const v=$('#modAdd').value.trim();const m=v.match(/(\d{5,})/);if(!m){toast('ID de mod invalide','err');return;}const l=getMods();if(!l.includes(m[1]))l.push(m[1]);setMods(l);}
+function modMove(i,d){const l=getMods();[l[i],l[i+d]]=[l[i+d],l[i]];setMods(l);}
+function modDel(i){const l=getMods();l.splice(i,1);setMods(l);}
+
+/* -------- lancement */
+function launchHtml(){
+  const L=launch;
+  const r=(lbl,help,ctl)=>`<div class="row"><div><div class="lbl">${lbl}</div>${help?`<div class="help">${help}</div>`:''}</div><div class="ctrl">${ctl}</div></div>`;
+  const inp=(k,type='text',ph='')=>`<input type="${type}" data-l="${k}" value="${esc(L[k])}" placeholder="${esc(ph)}">`;
+  const chk=k=>`<label class="sw"><input type="checkbox" data-l="${k}" ${L[k]?'checked':''}><span></span></label>`;
+  const mapSel=`<select data-l="map">${MAPS.map(m=>`<option value="${m[0]}" ${L.map===m[0]?'selected':''}>${m[1]}</option>`).join('')}<option value="custom" ${L.map==='custom'?'selected':''}>Carte de mod…</option></select>`;
+  return `<div class="group"><h2>Carte</h2>
+    ${r('Carte','Les DLC officiels sont inclus gratuitement dans le serveur.',mapSel)}
+    ${r('Nom de la carte de mod','Seulement si « Carte de mod » est choisie (et le mod ajouté).',inp('customMap','text','ex. Olympus'))}
+    ${r('Dossier de sauvegarde','Optionnel : sépare les sauvegardes (utile pour plusieurs cartes).',inp('altSaveDir','text','ex. island1'))}</div>
+  <div class="group"><h2>Réseau</h2>
+    ${r('Port de jeu (UDP)','Le port suivant (+1) est aussi utilisé. À ouvrir sur la box.',inp('port','number'))}
+    ${r('Port de requête Steam (UDP)','Pour apparaître dans la liste des serveurs.',inp('queryPort','number'))}
+    ${r('RCON activé','Nécessaire pour la console et l\'arrêt propre (sauvegarde avant arrêt).',chk('rcon'))}
+    ${r('Port RCON (TCP)','Ne l\'ouvrez pas sur Internet.',inp('rconPort','number'))}
+    ${r('Adresse IP d\'écoute','Optionnel, si le serveur a plusieurs adresses.',inp('multihome','text','toutes'))}</div>
+  <div class="group"><h2>Options</h2>
+    ${r('Sans BattlEye','Recommandé pour un serveur privé.',chk('noBattlEye'))}
+    ${r('Cross-play PC Steam + Epic','Autorise les joueurs PC Epic Games en plus de Steam (désactivez les mods). Xbox, PlayStation et Switch ne peuvent pas rejoindre un serveur ARK: Survival Evolved sous Linux.',chk('crossplay'))}
+    ${r('Gestion automatique des mods','Télécharge et met à jour les mods au démarrage (-automanagedmods).',chk('automanagedmods'))}
+    ${r('Volants autorisés dans les grottes','',chk('forceCaveFlyers'))}
+    ${r('Journal de jeu détaillé','Enregistre les actions des joueurs (-servergamelog).',chk('gameLog'))}
+    ${r('Paramètres supplémentaires','Ajoutés tels quels à la fin de la commande.',inp('extra','text','-NoHangDetection'))}</div>
+  <div class="group"><h2>Cluster (plusieurs cartes reliées)</h2>
+    ${r('Identifiant du cluster','Le même sur chaque serveur du cluster.',inp('clusterId','text','ex. mciecluster'))}
+    ${r('Dossier partagé du cluster','Dossier commun à tous les serveurs du cluster.',inp('clusterDir','text','/home/ark/cluster'))}
+    ${r('Transferts sans filtrage','-NoTransferFromFiltering',chk('noTransferFromFiltering'))}</div>
+  <div class="group"><h2>Commande générée</h2><div class="row wide"><pre class="log" id="cmdPreview"></pre><p class="hint">Au démarrage, le panneau ajoute automatiquement le nom du serveur (SessionName), le nombre de joueurs (MaxPlayers) et l'adresse d'écoute de la machine (MultiHome) : ils sont donc toujours appliqués.</p></div>
+    <div class="row wide"><div class="help" id="portsHelp"></div></div>
+    ${online?`<div class="row wide"><div class="btns"><button class="primary" onclick="saveLaunch(false)">Enregistrer le lancement</button><button onclick="saveLaunch(true)">Enregistrer et redémarrer</button></div></div>`:''}</div>`;
+}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.l;if(k===undefined)return;
+  const el=e.target; launch[k]=el.type==='checkbox'?el.checked:(el.type==='number'?(+el.value||0):el.value);setDirty(true);updateCmd();});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.l;if(k!==undefined&&k==='map')updateCalc();});
+function buildArgs(L=launch){
+  const map=L.map==='custom'?(L.customMap||'TheIsland').trim():L.map;
+  let url=map+'?listen';
+  if(L.multihome) url+='?MultiHome='+L.multihome.trim();
+  url+=`?Port=${L.port}?QueryPort=${L.queryPort}`;
+  if(L.rcon) url+=`?RCONEnabled=True?RCONPort=${L.rconPort}`;
+  if(L.altSaveDir) url+='?AltSaveDirectoryName='+L.altSaveDir.trim();
+  const a=[url,'-server','-log'];
+  if(L.noBattlEye) a.push('-NoBattlEye');
+  if(L.crossplay) a.push('-crossplay');
+  if(L.automanagedmods) a.push('-automanagedmods');
+  if(L.clusterId) a.push('-clusterid='+L.clusterId.trim());
+  if(L.clusterDir) a.push('-ClusterDirOverride='+L.clusterDir.trim());
+  if(L.noTransferFromFiltering) a.push('-NoTransferFromFiltering');
+  if(L.forceCaveFlyers) a.push('-ForceAllowCaveFlyers');
+  if(L.gameLog) a.push('-servergamelog');
+  if(L.extra) a.push(...L.extra.trim().split(/\s+/).filter(Boolean));
+  return a;
+}
+function updateCmd(){
+  const p=$('#cmdPreview'); if(!p) return;
+  p.textContent='./ShooterGameServer '+buildArgs().map(a=>/[\s'"]/.test(a)?`"${a}"`:a).join(' ');
+  $('#portsHelp').innerHTML=`Ports à rediriger sur votre box vers ce serveur : <b>${launch.port}/UDP</b>, <b>${(+launch.port||0)+1}/UDP</b> et <b>${launch.queryPort}/UDP</b>. Le port RCON ${launch.rconPort}/TCP doit rester fermé côté Internet.`;
+}
+async function saveLaunch(restart){
+  try{
+    await api('/api/launch',{launch,args:buildArgs()});
+    if(restart){const r=await api('/api/server',{action:'restart'});toast(r.message,'ok');}
+    else toast('Paramètres de lancement enregistrés','ok');
+    setDirty(false); refreshStatus();
+  }catch(e){toast(e.message,'err');}
+}
+
+/* -------- fichiers */
+function filesHtml(){
+  return `<div class="group"><h2>GameUserSettings.ini</h2><div class="row wide"><textarea id="rawGus" rows="18" spellcheck="false"></textarea></div></div>
+  <div class="group"><h2>Game.ini</h2><div class="row wide"><textarea id="rawGame" rows="14" spellcheck="false"></textarea></div></div>
+  ${online?`<div class="group"><h2>Sauvegardes automatiques</h2><div class="row wide"><div class="help">Une copie des deux fichiers est faite avant chaque enregistrement (40 dernières conservées).</div>
+  <div class="btns" style="margin-top:8px"><select id="bkSel" style="max-width:260px"></select><button onclick="restoreBackup()">Charger cette sauvegarde</button></div></div></div>`:''}`;
+}
+function fillFiles(){
+  $('#rawGus').value=serIni(model.gus); $('#rawGame').value=serIni(model.game);
+  if(online) api('/api/backups').then(j=>{$('#bkSel').innerHTML=j.backups.length?j.backups.map(b=>`<option>${b}</option>`).join(''):'<option value="">Aucune sauvegarde</option>';}).catch(()=>{});
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='rawGus'){model.gus=parseIni(e.target.value);setDirty(true);}
+  if(e.target.id==='rawGame'){model.game=parseIni(e.target.value);setDirty(true);}
+});
+async function restoreBackup(){
+  const n=$('#bkSel').value; if(!n) return;
+  try{const j=await api('/api/backups/restore',{name:n});model.gus=parseIni(j.gus);model.game=parseIni(j.game);setDirty(true);render();showTab('files');
+    toast('Sauvegarde chargée. Cliquez sur « Enregistrer » pour l\'appliquer.','ok');}catch(e){toast(e.message,'err');}
+}
+
+/* -------- RCON */
+function rconHtml(){
+  if(!online) return `<div class="notice">La console RCON n'est disponible que lorsque le panneau est installé sur le serveur.</div>`;
+  return `<div class="group"><h2>Actions rapides</h2><div class="row wide"><div class="btns">
+    <button onclick="rcon('saveworld')">💾 Sauvegarder le monde</button>
+    <button onclick="rcon('listplayers')">👥 Joueurs connectés</button>
+    <button onclick="rcon('getchat')">💬 Derniers messages</button>
+    <button onclick="bc()">📢 Message à tous</button>
+    <button class="danger" onclick="if(confirm('Supprimer toutes les créatures sauvages ? Elles réapparaîtront.'))rcon('destroywilddinos')">🦖 Réinitialiser les sauvages</button>
+  </div></div></div>
+  <div class="group"><h2>Commande</h2><div class="row wide"><div class="btns" style="flex-wrap:nowrap"><input id="rconIn" placeholder="ex. broadcast Redémarrage dans 5 minutes" onkeydown="if(event.key==='Enter')rcon(this.value)"><button class="primary" onclick="rcon($('#rconIn').value)">Envoyer</button></div></div>
+  <div class="row wide"><pre class="log" id="rconOut">Prêt.</pre></div></div>`;
+}
+function bc(){const m=prompt('Message à envoyer à tous les joueurs :');if(m)rcon('broadcast '+m);}
+async function rcon(cmd){
+  cmd=(cmd||'').trim(); if(!cmd) return;
+  const out=$('#rconOut'); out.textContent='> '+cmd+'\n…';
+  try{const j=await api('/api/rcon',{command:cmd});out.textContent='> '+cmd+'\n'+(j.output||'(aucune réponse)');}
+  catch(e){out.textContent='> '+cmd+'\nErreur : '+e.message;}
+}
+
+/* -------- journaux */
+function logsHtml(){
+  if(!online) return `<div class="notice">Les journaux ne sont disponibles que lorsque le panneau est installé sur le serveur.</div>`;
+  return `<div class="btns" style="margin-bottom:12px"><button onclick="loadLogs()">↻ Actualiser</button></div>
+  <div class="group"><h2>Serveur ARK (ShooterGame.log)</h2><div class="row wide"><pre class="log" id="logArk">…</pre></div></div>
+  <div class="group"><h2>Service système</h2><div class="row wide"><pre class="log" id="logJournal">…</pre></div></div>
+  <div class="group"><h2>Dernière mise à jour SteamCMD</h2><div class="row wide"><pre class="log" id="logUpdate">…</pre></div></div>`;
+}
+async function loadLogs(){
+  if(!online) return;
+  try{const j=await api('/api/logs');
+    $('#logArk').textContent=j.ark||'(vide)';$('#logJournal').textContent=j.journal||'(vide)';$('#logUpdate').textContent=j.update||'(aucune mise à jour)';
+    for(const id of ['#logArk','#logJournal','#logUpdate']){const e=$(id);e.scrollTop=e.scrollHeight;}
+  }catch(e){toast(e.message,'err');}
+}
+
+/* -------- tableau de bord & calculateur RAM */
+const GB=1024**3;
+function ramNeeds(mapId,players,mods){
+  const m=MAPS.find(x=>x[0]===mapId); const base=m?m[2]:6;
+  const min=base+players*0.10+1+mods*0.3;
+  const rec=(base+players*0.15+1+mods*0.3)*1.25;
+  return {base,min,rec};
+}
+const stdRam=g=>[4,8,12,16,24,32,48,64,96,128].find(x=>x>=g)||Math.ceil(g);
+function dashboardHtml(){
+  const info=status&&status.install||{};
+  return `<h1 class="t">Tableau de bord</h1><p class="sub">${online?'État du serveur et ressources de la machine.':'Mode hors ligne : importez vos fichiers .ini, modifiez-les puis exportez-les.'}</p>
+  ${online?'':`<div class="notice info">Ce panneau fonctionne ici sans serveur : cliquez sur <b>Importer</b> pour charger <span class="mono">GameUserSettings.ini</span> et <span class="mono">Game.ini</span>, puis <b>Exporter</b> pour récupérer les fichiers modifiés. Installé sur le serveur (ISO MCIE ou <span class="mono">install.sh</span>), il les enregistre directement et pilote le serveur.</div>`}
+  ${online?`<div class="cards">
+    <div class="card"><h3>Serveur ARK</h3><div class="big" id="dState">…</div><div class="small" id="dInst"></div>
+      <div class="btns" style="margin-top:10px"><button class="primary" onclick="srv('start')">▶ Démarrer</button><button onclick="srv('restart')">↻ Redémarrer</button><button class="danger" onclick="srv('stop')">■ Arrêter</button></div></div>
+    <div class="card"><h3>Mémoire (RAM)</h3><div class="big" id="dRam">…</div><div class="bar"><i id="dRamBar"></i></div><div class="small" id="dRamTxt"></div></div>
+    <div class="card"><h3>Disque</h3><div class="big" id="dDisk">…</div><div class="bar"><i id="dDiskBar"></i></div><div class="small" id="dDiskTxt">Le serveur ARK occupe environ 18 Go.</div></div>
+    <div class="card"><h3>Processeur</h3><div class="big" id="dCpu">…</div><div class="small">2 cœurs suffisent, 4 conseillés. ARK privilégie la fréquence d'un cœur.</div></div>
+  </div>
+  <div class="group"><h2>Maintenance</h2><div class="row"><div><div class="lbl">Mettre à jour ARK</div><div class="help">Télécharge la dernière version via SteamCMD (serveur arrêté). Suivez l'avancement dans « Journaux ».</div></div><div class="ctrl"><button onclick="srv('update')">⬇ Mettre à jour</button></div></div>
+  <div class="row"><div><div class="lbl">Dossiers</div><div class="help mono" id="dPaths"></div></div><div></div></div></div>`:''}
+  <div class="group"><h2>Calculateur de mémoire (RAM)</h2>
+    <div class="calc">
+      <div><label>Carte</label><select id="cMap">${MAPS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select></div>
+      <div><label>Joueurs connectés en même temps</label><input id="cPlayers" type="number" min="1" max="255" value="30"></div>
+      <div><label>Nombre de mods</label><input id="cMods" type="number" min="0" value="0"></div>
+    </div>
+    <div class="ramres" id="cRes"></div>
+  </div>
+  <div class="notice info"><b>Comment est calculée la RAM ?</b> Une carte vide occupe de 3 à 12,5 Go selon la carte (The Island ≈ 4,5 Go). Chaque joueur connecté ajoute en moyenne 50 à 150 Mo, chaque mod environ 300 Mo, et Debian a besoin d'environ 1 Go. La valeur conseillée ajoute 25 % de marge, car la mémoire augmente au fil des semaines (bases, créatures apprivoisées). Exemple : 30 joueurs sur The Island → minimum ≈ 8,5 Go pour démarrer, conseillé 16 Go.</div>`;
+}
+function updateCalc(){
+  const sel=$('#cMap'); if(!sel) return;
+  if(!updateCalc.init){updateCalc.init=true;}
+  if(!sel.dataset.user){ sel.value=launch.map==='custom'?'TheIsland':launch.map; const mp=getIni(model.gus,GS,'MaxPlayers'); if(mp && !$('#cPlayers').dataset.user) $('#cPlayers').value=mp; if(!$('#cMods').dataset.user) $('#cMods').value=getMods().length; }
+  const p=Math.max(1,+$('#cPlayers').value||1), md=Math.max(0,+$('#cMods').value||0);
+  const r=ramNeeds(sel.value,p,md);
+  const have=status&&status.system&&status.system.ramTotal?status.system.ramTotal/GB:null;
+  let verdict='';
+  if(have!==null){
+    verdict = have>=r.rec?`<span class="pill ok">✔ Cette machine (${have.toFixed(1)} Go) est suffisante</span>`
+      : have>=r.min?`<span class="pill warn">⚠ Cette machine (${have.toFixed(1)} Go) peut démarrer le serveur mais sans marge</span>`
+      : `<span class="pill bad">✖ Cette machine (${have.toFixed(1)} Go) n'a pas assez de RAM</span>`;
+  }
+  $('#cRes').innerHTML=`<div class="cards" style="margin:0">
+    <div class="card"><h3>Minimum pour lancer</h3><div class="big">${r.min.toFixed(1)} Go</div><div class="small">soit une barrette de ${stdRam(r.min)} Go</div></div>
+    <div class="card"><h3>Conseillé</h3><div class="big">${stdRam(r.rec)} Go</div><div class="small">${r.rec.toFixed(1)} Go calculés avec 25 % de marge</div></div>
+    <div class="card"><h3>Détail</h3><div class="small">Carte : ${r.base} Go<br>Joueurs : ${(p*0.10).toFixed(1)} à ${(p*0.15).toFixed(1)} Go<br>Mods : ${(md*0.3).toFixed(1)} Go · Debian : 1 Go</div></div>
+  </div><div style="margin-top:10px">${verdict}</div>`;
+}
+document.addEventListener('input',e=>{if(['cMap','cPlayers','cMods'].includes(e.target.id)){e.target.dataset.user='1';updateCalc();}});
+document.addEventListener('change',e=>{if(e.target.id==='cMap'){e.target.dataset.user='1';updateCalc();}});
+
+const STATES={active:['En marche','ok'],activating:['Démarrage…','warn'],deactivating:['Arrêt…','warn'],inactive:['Arrêté','bad'],failed:['En échec','bad'],unknown:['Inconnu','warn']};
+async function refreshStatus(){
+  if(!online) return;
+  try{
+    status=await api('/api/status');
+    const [lbl,cls]=STATES[status.state]||[status.state,'warn'];
+    const pill=$('#srvPill'); pill.textContent=(status.updating?'Mise à jour… · ':'')+'Serveur : '+lbl; pill.className='pill '+cls;
+    $('#verInfo').textContent=`${status.product} ${status.version}`;
+    if($('#dState')){
+      $('#dState').textContent=lbl;
+      $('#dInst').textContent=status.installed?'Serveur ARK installé':'⚠ Serveur ARK non installé : cliquez sur « Mettre à jour » pour le télécharger (≈ 18 Go).';
+      const s=status.system||{};
+      if(s.ramTotal){const used=s.ramTotal-s.ramAvailable;$('#dRam').textContent=`${(used/GB).toFixed(1)} / ${(s.ramTotal/GB).toFixed(1)} Go`;
+        const pc=used/s.ramTotal*100;const b=$('#dRamBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>75?'var(--warn)':'var(--ok)';
+        $('#dRamTxt').textContent=(s.arkMemory?`ARK utilise ${(s.arkMemory/GB).toFixed(1)} Go. `:'')+(s.swapTotal?`Swap : ${(s.swapTotal/GB).toFixed(1)} Go.`:'Pas de swap.');}
+      if(s.diskTotal){const used=s.diskTotal-s.diskFree;$('#dDisk').textContent=`${(s.diskFree/GB).toFixed(0)} Go libres`;const pc=used/s.diskTotal*100;const b=$('#dDiskBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>80?'var(--warn)':'var(--ok)';}
+      $('#dCpu').textContent=`${s.cpus||'?'} cœur(s)`+(s.load!==undefined?` · charge ${s.load.toFixed(2)}`:'');
+      $('#dPaths').innerHTML=`Serveur : ${esc(status.arkDir)}<br>Configuration : ${esc(status.configDir)}`;
+      updateCalc();
+    }
+  }catch(e){ $('#srvPill').textContent='Panneau injoignable'; $('#srvPill').className='pill bad'; }
+}
+async function srv(action){
+  if(action==='stop'&&!confirm('Arrêter le serveur ? Le monde sera sauvegardé avant l\'arrêt.')) return;
+  try{toast('Commande envoyée…');const r=await api('/api/server',{action});toast(r.message,'ok');}catch(e){toast(e.message,'err');}
+  setTimeout(refreshStatus,1500);
+}
+
+/* ======================================================================
+   Chargement / enregistrement / import / export
+   ====================================================================== */
+async function load(){
+  try{
+    const st=await api('/api/status'); online=true; status=st;
+    const c=await api('/api/config'); model={gus:parseIni(c.gus),game:parseIni(c.game)};
+    const l=await api('/api/launch'); if(l&&l.launch) launch=Object.assign(launch,l.launch);
+    $('#hdrSub').textContent='· '+c.path;
+  }catch(e){
+    online=false;
+    $('#srvPill').textContent='Mode hors ligne'; $('#srvPill').className='pill';
+    $('#verInfo').textContent='MCIE ARK Server Manager 1.0.5 — hors ligne';
+    if(location.protocol.startsWith('http')) toast('Impossible de joindre l\'API : '+e.message,'err');
+  }
+  render(); setDirty(false); refreshStatus();
+  if(online) setInterval(refreshStatus,5000);
+}
+async function save(restart){
+  if(!online) return;
+  if(!getIni(model.gus,SS,'ServerAdminPassword')) toast('Conseil : définissez un mot de passe administrateur (onglet Général) pour la console RCON et l\'arrêt propre.');
+  const running=status&&['active','activating'].includes(status.state);
+  if(!restart && running && !confirm('Le serveur est en marche : vos changements seront appliqués au prochain démarrage (bouton Redémarrer).\n\nPour les appliquer tout de suite, utilisez « Enregistrer et redémarrer ».\n\nEnregistrer maintenant ?')) return;
+  try{
+    if(curTab==='files'){model.gus=parseIni($('#rawGus').value);model.game=parseIni($('#rawGame').value);}
+    await api('/api/launch',{launch,args:buildArgs()});
+    if(restart) toast('Sauvegarde du monde, arrêt puis redémarrage… (jusqu\'à 1 minute)');
+    const r=await api('/api/config',{gus:serIni(model.gus),game:serIni(model.game),restart});
+    toast(r.message+(r.backup?' (copie de sécurité '+r.backup+')':''),'ok'); setDirty(false); refreshStatus();
+  }catch(e){toast(e.message,'err');}
+}
+function importFiles(){$('#fileIn').click();}
+$('#fileIn').addEventListener('change',async e=>{
+  for(const f of e.target.files){
+    const t=await f.text(); const n=lc(f.name);
+    if(n.includes('gameusersettings')) model.gus=parseIni(t);
+    else if(n.startsWith('game')) model.game=parseIni(t);
+    else { toast(`« ${f.name} » ignoré : nommez-le GameUserSettings.ini ou Game.ini`,'err'); continue; }
+    toast(`« ${f.name} » importé`,'ok');
+  }
+  e.target.value=''; setDirty(true); render();
+});
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text.replace(/\n/g,'\r\n')],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function exportFiles(){
+  if(curTab==='files'){model.gus=parseIni($('#rawGus').value);model.game=parseIni($('#rawGame').value);}
+  download('GameUserSettings.ini',serIni(model.gus)); setTimeout(()=>download('Game.ini',serIni(model.game)),400);
+  toast('Fichiers exportés','ok');
+}
+load();
+</script>
+</body>
+</html>
