@@ -86,38 +86,40 @@ Valeurs pour **20 joueurs par serveur** : ARK sur The Island, 7 Days to Die sur 
 
 ## 3. Créer la clé USB
 
-1. Récupérez `mcie-dedicated-server-vol-1-1.0.1-debian13-amd64.iso`. Il se trouve dans les **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso`. Il se trouve dans les **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez l'ISO sur une clé USB d'au moins 2 Go. **Le contenu de la clé est effacé.**
    - Sous Windows : **Rufus**, en mode **DD** quand il le demande. balenaEtcher et Ventoy conviennent aussi.
-   - Sous Linux : `sudo dd if=mcie-dedicated-server-vol-1-1.0.1-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez la machine sur la clé : touche F12, F11, F8 ou Échap selon la carte mère. L'ISO démarre en mode BIOS comme en UEFI.
 
 ## 4. Installation pas à pas
 
 1. Dans le menu de démarrage, choisissez **« Installer MCIE Dedicated Server Volume 1 »**, en mode graphique ou texte.
 2. **Clavier** : la disposition est demandée, avec **Français (AZERTY)** déjà sélectionné. Appuyez sur Entrée pour garder l'AZERTY, ou choisissez la disposition de votre clavier (belge, suisse romand, canadien français, QWERTY…). La langue française et le fuseau horaire de Paris sont préréglés. Le nom de machine proposé est `mcie-ds-vol1`.
-3. **Mots de passe** : l'installeur demande le mot de passe `root`, puis crée votre compte utilisateur.
-4. **Écrans MCIE**, avant le partitionnement :
+3. **Réseau : configuration manuelle (obligatoire).** L'installeur ne prend pas d'adresse automatique (DHCP) : il vous demande, l'un après l'autre, l'**adresse IP fixe** du serveur (par exemple `192.168.0.20`), le **masque** (`255.255.255.0` pour un réseau en 192.168.0.x), la **passerelle** (l'adresse de votre box ou de votre routeur, par exemple `192.168.0.254` pour un routeur TP-Link, `192.168.1.254` pour une Freebox seule) et le ou les **serveurs DNS** (l'adresse de la box, ou `1.1.1.1`). Choisissez une adresse **libre et hors de la plage DHCP** du routeur. Un serveur de jeu doit toujours garder la même adresse, sinon les redirections de ports cessent de fonctionner. Si une valeur est fausse, l'installeur ne pourra pas télécharger les paquets : revenez en arrière et corrigez-la. Au premier démarrage, l'assistant affiche la configuration réseau et permet de la **modifier**.
+4. **Mots de passe** : l'installeur demande le mot de passe `root`, puis crée votre compte utilisateur.
+5. **Écrans MCIE**, avant le partitionnement :
    - **Bienvenue** : présentation des trois serveurs et des ports.
    - **Serveurs à installer** : les trois sont cochés par défaut. Utilisez la barre d'espace pour cocher ou décocher.
    - Pour **ARK** : le nombre de joueurs (20 par défaut) et la carte.
    - Pour **7 Days to Die** : le cross-play PS5 et Xbox Series (« Non » par défaut, car il limite le serveur à 8 joueurs), le nombre de joueurs (20 par défaut) et le monde.
    - Pour **GTA RP** : le nombre de joueurs (20 par défaut) et la base RP (ESX Legacy ou QBCore).
    - **Configuration nécessaire** : la mémoire, le processeur et le disque nécessaires pour faire tourner les serveurs choisis **en même temps**, comparés à votre machine, avec un verdict : *OK*, *ATTENTION* ou *INSUFFISANT*.
-5. **Partitionnement** : choisissez le disque. « Assisté – utiliser un disque entier » convient. **Le disque choisi est effacé.**
-6. À la fin, retirez la clé et redémarrez.
+6. **Partitionnement** : choisissez le disque. « Assisté – utiliser un disque entier » convient. **Le disque choisi est effacé.**
+7. À la fin, retirez la clé et redémarrez.
 
 ## 5. Premier démarrage
 
 L'assistant s'ouvre tout seul sur l'écran de la machine :
 
 1. **Clavier** : il affiche la disposition utilisée et permet de la tester ou de la changer avant les mots de passe.
-2. **Connexion Internet** : il vérifie l'accès à Debian, à Steam et à FiveM.
-3. **Serveurs et joueurs** : il fait confirmer les serveurs à installer et le nombre de joueurs, puis recalcule la configuration nécessaire.
-4. **Fichier d'échange (swap)** : il en propose un si la RAM est juste.
-5. **GTA RP** : il demande la clé de licence FiveM. Elle est facultative à cette étape et gratuite sur https://portal.cfx.re.
-6. **Mot de passe d'administration** : utilisateur `admin`. Ce même mot de passe sert au portail (6090) et aux panneaux des trois serveurs.
-7. **Installation** : l'assistant télécharge et installe les serveurs, ce qui prend de 30 à 90 minutes selon la connexion. ARK pèse environ 18 Go, 7 Days to Die environ 12 Go et FiveM environ 1 Go.
+2. **Réseau** : il affiche l'adresse IP fixe, la passerelle et le DNS saisis pendant l'installation. Bouton **« Modifier »** pour les corriger ; en cas d'absence d'Internet, il propose aussi de modifier le réseau.
+3. **Connexion Internet** : il vérifie l'accès à Debian, à Steam et à FiveM.
+4. **Serveurs et joueurs** : il fait confirmer les serveurs à installer et le nombre de joueurs, puis recalcule la configuration nécessaire.
+5. **Fichier d'échange (swap)** : il en propose un si la RAM est juste.
+6. **GTA RP** : il demande la clé de licence FiveM. Elle est facultative à cette étape et gratuite sur https://portal.cfx.re.
+7. **Mot de passe d'administration** : utilisateur `admin`. Ce même mot de passe sert au portail (6090) et aux panneaux des trois serveurs.
+8. **Installation** : l'assistant télécharge et installe les serveurs, ce qui prend de 30 à 90 minutes selon la connexion. ARK pèse environ 18 Go, 7 Days to Die environ 12 Go et FiveM environ 1 Go.
 
 L'écran final récapitule :
 - l'adresse du portail ;
@@ -172,9 +174,9 @@ sudo sh install.sh --panels-only
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-dedicated-server-vol-1-1.0.1-debian13.zip`) :
+**Sur une Debian 13 existante** (fichier `telechargements/mcie-dedicated-server-vol-1-1.0.2-debian13.zip`) :
 ```bash
-unzip mcie-dedicated-server-vol-1-1.0.1-debian13.zip && cd mcie-dedicated-server-vol-1-1.0.1
+unzip mcie-dedicated-server-vol-1-1.0.2-debian13.zip && cd mcie-dedicated-server-vol-1-1.0.2
 sudo sh install.sh                                   # questions : serveurs, puis mot de passe
 sudo sh install.sh --servers ark,7d2d,gtarp --yes --start   # les trois, 20 joueurs chacun
 ```
@@ -213,8 +215,8 @@ Pour changer le mot de passe du panneau d'un serveur, suivez la commande indiqu�
 |---|---|
 | Un serveur s'arrête tout seul ou le système ralentit | La mémoire est pleine. Regardez le portail : arrêtez un serveur, baissez le nombre de joueurs ou ajoutez de la RAM. Le calculateur indique ce qu'il faut. |
 | Un serveur n'apparaît pas dans la liste du jeu | Vérifiez la redirection de ses ports (section 7) et attendez quelques minutes. ARK met de 2 à 5 minutes à démarrer. |
-| Le nom ou le nombre de joueurs n'est pas celui du panneau | Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un réglage enregistré pendant que le serveur tourne est appliqué au prochain démarrage. Depuis la version 1.0.1, il est toujours réappliqué : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de commande, et le titre de la liste FiveM suit le nom du serveur. |
-| ARK apparaît deux fois dans la liste LAN | Mettez à jour en 1.0.1, puis redémarrez ARK : l'adresse d'écoute est maintenant fixée. |
+| Le nom ou le nombre de joueurs n'est pas celui du panneau | Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un réglage enregistré pendant que le serveur tourne est appliqué au prochain démarrage. Depuis la version 1.0.2, il est toujours réappliqué : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de commande, et le titre de la liste FiveM suit le nom du serveur. |
+| ARK apparaît deux fois dans la liste LAN | Mettez à jour en 1.0.2, puis redémarrez ARK : l'adresse d'écoute est maintenant fixée. |
 | L'installation d'un serveur a échoué | Les autres serveurs sont installés quand même. Consultez `/var/log/mcie-ds-install.log`, puis relancez `sudo sh /opt/mcie-ds-installer/install.sh --servers <nom>`. |
 | Portail injoignable | `sudo systemctl status mcie-ds-portail`. Vérifiez que vous êtes sur le réseau local et que vous utilisez le port 6090. |
 | GTA RP : « license key » | Saisissez la clé dans le panneau 7090, onglet Serveur. |

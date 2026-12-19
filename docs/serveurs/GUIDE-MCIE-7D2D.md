@@ -91,27 +91,28 @@ Si une seule condition manque, les joueurs PC entrent quand même, mais **les co
 
 ## 4. Créer la clé USB
 
-1. Récupérez `mcie-7d2d-manager-1.0.5-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-7d2d-manager-1.0.6-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez-le sur une clé USB de 2 Go ou plus. **Le contenu de la clé sera effacé.**
    - Sous Windows : [Rufus](https://rufus.ie) (mode **DD** si demandé) ou balenaEtcher.
-   - Sous Linux : `sudo dd if=mcie-7d2d-manager-1.0.5-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-7d2d-manager-1.0.6-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 
 ## 5. Installation pas à pas
 
 1. **Menu de démarrage** : choisissez « Installer MCIE 7D2D Manager (graphique) ».
 2. Langue et fuseau horaire sont préréglés en français. Clavier : pendant l'installation, la disposition du clavier est demandée avec **Français (AZERTY)** déjà sélectionné : appuyez sur Entrée pour garder l'AZERTY, ou choisissez la disposition du clavier de votre ordinateur (Belge, Suisse romande, Canadien français, QWERTY…). Ce choix est appliqué au système installé, et l'assistant du premier démarrage le vérifie avant de demander les mots de passe (test et changement possibles). Le nom de machine proposé est `mcie-7d2d`.
-3. **Mots de passe** : l'installeur demande le mot de passe `root` puis crée votre compte utilisateur.
-4. **Écrans MCIE**, avant le partitionnement :
+3. **Réseau : configuration manuelle (obligatoire).** L'installeur ne prend pas d'adresse automatique (DHCP) : il vous demande, l'un après l'autre, l'**adresse IP fixe** du serveur (par exemple `192.168.0.20`), le **masque** (`255.255.255.0` pour un réseau en 192.168.0.x), la **passerelle** (l'adresse de votre box ou de votre routeur, par exemple `192.168.0.254` pour un routeur TP-Link, `192.168.1.254` pour une Freebox seule) et le ou les **serveurs DNS** (l'adresse de la box, ou `1.1.1.1`). Choisissez une adresse **libre et hors de la plage DHCP** du routeur. Un serveur de jeu doit toujours garder la même adresse, sinon les redirections de ports cessent de fonctionner. Si une valeur est fausse, l'installeur ne pourra pas télécharger les paquets : revenez en arrière et corrigez-la. Au premier démarrage, l'assistant affiche la configuration réseau et permet de la **modifier**.
+4. **Mots de passe** : l'installeur demande le mot de passe `root` puis crée votre compte utilisateur.
+5. **Écrans MCIE**, avant le partitionnement :
    - **Bienvenue** : configuration matérielle et plateformes compatibles.
    - **Cross-play** : accueillir ou non les joueurs PS5 et Xbox Series.
    - **Nombre de joueurs** : de 2 à 50. Avec le cross-play, il est ramené à 8 si besoin.
    - **Monde** : Navezgane (carte fixe) ou monde aléatoire 6K, 8K ou 10K. Avec le cross-play, 8K au maximum.
    - **Configuration nécessaire** : détail du calcul de RAM, minimum, valeur conseillée, RAM de votre machine, puis verdict (*OK*, *ATTENTION* ou *INSUFFISANT*).
    - Si la RAM est insuffisante, vous pouvez revenir aux choix ou continuer quand même.
-5. **Partitionnement** : choisissez le disque. « Assisté – utiliser un disque entier » convient. **Le disque est effacé.**
-6. Debian s'installe : système minimal et serveur SSH, sans bureau. Les dépôts `contrib` et `non-free` sont activés pour SteamCMD.
-7. Retirez la clé et redémarrez.
+6. **Partitionnement** : choisissez le disque. « Assisté – utiliser un disque entier » convient. **Le disque est effacé.**
+7. Debian s'installe : système minimal et serveur SSH, sans bureau. Les dépôts `contrib` et `non-free` sont activés pour SteamCMD.
+8. Retirez la clé et redémarrez.
 
 ## 6. Premier démarrage
 
@@ -171,9 +172,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-7d2d-manager-1.0.5-debian13.zip` du dépôt ou de la Release) :
+**Sur une Debian 13 existante** (fichier `telechargements/mcie-7d2d-manager-1.0.6-debian13.zip` du dépôt ou de la Release) :
 ```bash
-unzip mcie-7d2d-manager-1.0.5-debian13.zip && cd mcie-7d2d-manager-1.0.5
+unzip mcie-7d2d-manager-1.0.6-debian13.zip && cd mcie-7d2d-manager-1.0.6
 sudo sh install.sh --with-game --players 8 --world RWG:8192 --crossplay --start
 ```
 Relancer `sudo sh install.sh` plus tard **met à jour** le panneau. La configuration, les mots de passe et les sauvegardes sont conservés.

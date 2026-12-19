@@ -26,7 +26,7 @@
 set -euo pipefail
 
 PRODUCT="MCIE Dedicated Server Volume 1"
-VERSION="1.0.1"
+VERSION="1.0.2"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR=/opt/mcie-dedicated-server-vol-1
 INSTALLER_DIR=/opt/mcie-ds-installer

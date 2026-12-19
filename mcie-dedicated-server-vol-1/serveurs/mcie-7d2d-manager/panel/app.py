@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 PRODUCT = "MCIE 7D2D Manager"
 APPID = "294420"
 BASE = Path(__file__).resolve().parent

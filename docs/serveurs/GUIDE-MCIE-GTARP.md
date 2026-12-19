@@ -97,18 +97,19 @@ FiveM exige une **clé de licence de serveur** :
 
 ## 5. Créer la clé USB et installer
 
-1. Récupérez `mcie-gtarp-manager-1.0.3-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
+1. Récupérez `mcie-gtarp-manager-1.0.4-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
 2. Copiez-le sur une clé USB de 2 Go ou plus avec **Rufus** (mode **DD**), balenaEtcher, Ventoy ou `dd`. **Le contenu de la clé sera effacé.**
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 4. Choisissez « Installer MCIE GTA RP Manager (graphique) ». Langue et fuseau horaire sont préréglés en français. Clavier : pendant l'installation, la disposition du clavier est demandée avec **Français (AZERTY)** déjà sélectionné : appuyez sur Entrée pour garder l'AZERTY, ou choisissez la disposition du clavier de votre ordinateur (Belge, Suisse romande, Canadien français, QWERTY…). Ce choix est appliqué au système installé, et l'assistant du premier démarrage le vérifie avant de demander les mots de passe (test et changement possibles). Le nom de machine proposé est `mcie-gtarp`.
-5. **Mots de passe** : l'installeur demande le mot de passe `root`, puis crée votre compte utilisateur.
-6. **Écrans MCIE**, avant le partitionnement :
+5. **Réseau : configuration manuelle (obligatoire).** L'installeur ne prend pas d'adresse automatique (DHCP) : il vous demande, l'un après l'autre, l'**adresse IP fixe** du serveur (par exemple `192.168.0.20`), le **masque** (`255.255.255.0` pour un réseau en 192.168.0.x), la **passerelle** (l'adresse de votre box ou de votre routeur, par exemple `192.168.0.254` pour un routeur TP-Link, `192.168.1.254` pour une Freebox seule) et le ou les **serveurs DNS** (l'adresse de la box, ou `1.1.1.1`). Choisissez une adresse **libre et hors de la plage DHCP** du routeur. Un serveur de jeu doit toujours garder la même adresse, sinon les redirections de ports cessent de fonctionner. Si une valeur est fausse, l'installeur ne pourra pas télécharger les paquets : revenez en arrière et corrigez-la. Au premier démarrage, l'assistant affiche la configuration réseau et permet de la **modifier**.
+6. **Mots de passe** : l'installeur demande le mot de passe `root`, puis crée votre compte utilisateur.
+7. **Écrans MCIE**, avant le partitionnement :
    - **Bienvenue** : configuration matérielle, clé de licence à prévoir, plateformes.
    - **Base RP** : ESX Legacy (la plus répandue sur les serveurs français) ou QBCore.
    - **Nombre de joueurs** : **15** par défaut.
    - **Configuration nécessaire** : détail du calcul de RAM, minimum, valeur conseillée, RAM de votre machine, puis verdict (*OK*, *ATTENTION* ou *INSUFFISANT*).
-7. **Partitionnement** : choisissez le disque. « Assisté – utiliser un disque entier » convient. **Le disque est effacé.**
-8. Retirez la clé et redémarrez.
+8. **Partitionnement** : choisissez le disque. « Assisté – utiliser un disque entier » convient. **Le disque est effacé.**
+9. Retirez la clé et redémarrez.
 
 ## 6. Premier démarrage
 
@@ -168,9 +169,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 10. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-gtarp-manager-1.0.3-debian13.zip`) :
+**Sur une Debian 13 existante** (fichier `telechargements/mcie-gtarp-manager-1.0.4-debian13.zip`) :
 ```bash
-unzip mcie-gtarp-manager-1.0.3-debian13.zip && cd mcie-gtarp-manager-1.0.3
+unzip mcie-gtarp-manager-1.0.4-debian13.zip && cd mcie-gtarp-manager-1.0.4
 sudo sh install.sh --with-server --players 15 --framework esx --start
 # ajoutez --license cfxk_… pour préremplir la clé dans txAdmin
 ```

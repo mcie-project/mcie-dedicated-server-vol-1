@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>MCIE Dedicated Server Volume 1 1.0.1 — Guide</title>
+  <title>MCIE Dedicated Server Volume 1 1.0.2 — Guide</title>
   <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -379,7 +379,7 @@ Die est le plus exigeant.</p>
 <h2 id="créer-la-clé-usb">3. Créer la clé USB</h2>
 <ol type="1">
 <li>Récupérez
-<code>mcie-dedicated-server-vol-1-1.0.1-debian13-amd64.iso</code>. Il se
+<code>mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso</code>. Il se
 trouve dans les <strong>Releases</strong> du dépôt GitHub, ou vous
 pouvez le construire vous-même (section 9).</li>
 <li>Copiez l’ISO sur une clé USB d’au moins 2 Go. <strong>Le contenu de
@@ -388,7 +388,7 @@ la clé est effacé.</strong>
 <li>Sous Windows : <strong>Rufus</strong>, en mode <strong>DD</strong>
 quand il le demande. balenaEtcher et Ventoy conviennent aussi.</li>
 <li>Sous Linux :
-<code>sudo dd if=mcie-dedicated-server-vol-1-1.0.1-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></li>
+<code>sudo dd if=mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></li>
 </ul></li>
 <li>Démarrez la machine sur la clé : touche F12, F11, F8 ou Échap selon
 la carte mère. L’ISO démarre en mode BIOS comme en UEFI.</li>
@@ -403,6 +403,22 @@ pour garder l’AZERTY, ou choisissez la disposition de votre clavier
 (belge, suisse romand, canadien français, QWERTY…). La langue française
 et le fuseau horaire de Paris sont préréglés. Le nom de machine proposé
 est <code>mcie-ds-vol1</code>.</li>
+<li><strong>Réseau : configuration manuelle (obligatoire).</strong>
+L’installeur ne prend pas d’adresse automatique (DHCP) : il vous
+demande, l’un après l’autre, l’<strong>adresse IP fixe</strong> du
+serveur (par exemple <code>192.168.0.20</code>), le
+<strong>masque</strong> (<code>255.255.255.0</code> pour un réseau en
+192.168.0.x), la <strong>passerelle</strong> (l’adresse de votre box ou
+de votre routeur, par exemple <code>192.168.0.254</code> pour un routeur
+TP-Link, <code>192.168.1.254</code> pour une Freebox seule) et le ou les
+<strong>serveurs DNS</strong> (l’adresse de la box, ou
+<code>1.1.1.1</code>). Choisissez une adresse <strong>libre et hors de
+la plage DHCP</strong> du routeur. Un serveur de jeu doit toujours
+garder la même adresse, sinon les redirections de ports cessent de
+fonctionner. Si une valeur est fausse, l’installeur ne pourra pas
+télécharger les paquets : revenez en arrière et corrigez-la. Au premier
+démarrage, l’assistant affiche la configuration réseau et permet de la
+<strong>modifier</strong>.</li>
 <li><strong>Mots de passe</strong> : l’installeur demande le mot de
 passe <code>root</code>, puis crée votre compte utilisateur.</li>
 <li><strong>Écrans MCIE</strong>, avant le partitionnement :
@@ -434,6 +450,10 @@ effacé.</strong></li>
 <ol type="1">
 <li><strong>Clavier</strong> : il affiche la disposition utilisée et
 permet de la tester ou de la changer avant les mots de passe.</li>
+<li><strong>Réseau</strong> : il affiche l’adresse IP fixe, la
+passerelle et le DNS saisis pendant l’installation. Bouton <strong>«
+Modifier »</strong> pour les corriger ; en cas d’absence d’Internet, il
+propose aussi de modifier le réseau.</li>
 <li><strong>Connexion Internet</strong> : il vérifie l’accès à Debian, à
 Steam et à FiveM.</li>
 <li><strong>Serveurs et joueurs</strong> : il fait confirmer les
@@ -572,9 +592,9 @@ sur le routeur.</p>
 <h2 id="installer-sans-liso-construire-liso">9. Installer sans l’ISO /
 construire l’ISO</h2>
 <p><strong>Sur une Debian 13 existante</strong> (fichier
-<code>telechargements/mcie-dedicated-server-vol-1-1.0.1-debian13.zip</code>)
+<code>telechargements/mcie-dedicated-server-vol-1-1.0.2-debian13.zip</code>)
 :</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-dedicated-server-vol-1-1.0.1-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-dedicated-server-vol-1-1.0.1</span>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-dedicated-server-vol-1-1.0.2-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-dedicated-server-vol-1-1.0.2</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh install.sh                                   <span class="co"># questions : serveurs, puis mot de passe</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh install.sh <span class="at">--servers</span> ark,7d2d,gtarp <span class="at">--yes</span> <span class="at">--start</span>   <span class="co"># les trois, 20 joueurs chacun</span></span></code></pre></div>
 <p>Options : <code>--ark-players</code>, <code>--ark-map</code>,
@@ -672,13 +692,13 @@ quelques minutes. ARK met de 2 à 5 minutes à démarrer.</td>
 <td>Le nom ou le nombre de joueurs n’est pas celui du panneau</td>
 <td>Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un
 réglage enregistré pendant que le serveur tourne est appliqué au
-prochain démarrage. Depuis la version 1.0.1, il est toujours réappliqué
+prochain démarrage. Depuis la version 1.0.2, il est toujours réappliqué
 : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de
 commande, et le titre de la liste FiveM suit le nom du serveur.</td>
 </tr>
 <tr class="even">
 <td>ARK apparaît deux fois dans la liste LAN</td>
-<td>Mettez à jour en 1.0.1, puis redémarrez ARK : l’adresse d’écoute est
+<td>Mettez à jour en 1.0.2, puis redémarrez ARK : l’adresse d’écoute est
 maintenant fixée.</td>
 </tr>
 <tr class="odd">

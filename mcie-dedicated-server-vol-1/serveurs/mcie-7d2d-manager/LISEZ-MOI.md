@@ -1,4 +1,4 @@
-# MCIE 7D2D Manager 1.0.5 — l'application
+# MCIE 7D2D Manager 1.0.6 — l'application
 
 Installation ou mise à jour sur une Debian 13 existante :
 ```

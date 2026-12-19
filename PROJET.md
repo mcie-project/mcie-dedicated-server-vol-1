@@ -6,9 +6,9 @@ Héberger soi-même plusieurs serveurs de jeu sur une seule machine Debian 13, s
 ## Les serveurs du volume 1
 | Serveur | Projet d'origine | Version incluse |
 |---|---|---|
-| ARK: Survival Evolved | [mcie-ark-server-manager](https://github.com/mcie-project/mcie-ark-server-manager) | 1.0.5 |
-| 7 Days to Die | [mcie-7d2d-manager](https://github.com/mcie-project/mcie-7d2d-manager) | 1.0.5 |
-| GTA RP (FiveM) | [mcie-gtarp-manager](https://github.com/mcie-project/mcie-gtarp-manager) | 1.0.3 |
+| ARK: Survival Evolved | [mcie-ark-server-manager](https://github.com/mcie-project/mcie-ark-server-manager) | 1.0.6 |
+| 7 Days to Die | [mcie-7d2d-manager](https://github.com/mcie-project/mcie-7d2d-manager) | 1.0.6 |
+| GTA RP (FiveM) | [mcie-gtarp-manager](https://github.com/mcie-project/mcie-gtarp-manager) | 1.0.4 |
 
 ## Les briques
 | Brique | Rôle |

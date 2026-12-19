@@ -14,7 +14,7 @@
 set -euo pipefail
 
 PRODUCT="MCIE 7D2D Manager"
-VERSION="1.0.5"
+VERSION="1.0.6"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR=/opt/mcie-7d2d-manager
 CONF_DIR=/etc/mcie-7d2d

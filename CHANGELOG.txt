@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 1.0.2
+- ISO : configuration réseau manuelle obligatoire pendant l'installation (adresse IP fixe, masque, passerelle, DNS ; DHCP désactivé).
+- Premier démarrage : affichage et modification de la configuration réseau ; sans Internet, choix « Modifier la configuration réseau ».
+- Serveurs mis à jour : MCIE ARK Server Manager 1.0.6, MCIE 7D2D Manager 1.0.6, MCIE GTA RP Manager 1.0.4.
+- Guide : étape « Réseau » de l'installation et du premier démarrage.
+
 ## 1.0.1
 - Serveurs mis à jour : MCIE ARK Server Manager 1.0.5, MCIE 7D2D Manager 1.0.5, MCIE GTA RP Manager 1.0.3.
 - ARK : nom du serveur et nombre de joueurs passés sur la ligne de commande et réappliqués avant chaque démarrage (ARK réécrit ses fichiers en s'arrêtant) ; adresse d'écoute fixée (plus de doublon dans la liste LAN).

@@ -1,8 +1,8 @@
 <p align="center"><img src="artwork/wallpaper-1920x1080.png" alt="MCIE Dedicated Server Volume 1" width="100%"></p>
 
-# MCIE Dedicated Server Volume 1 1.0.1 pour Debian 13
+# MCIE Dedicated Server Volume 1 1.0.2 pour Debian 13
 
-Trois serveurs de jeu dédiés **indépendants** sur une seule machine **Debian 13** « trixie » : **ARK: Survival Evolved**, **7 Days to Die** et **GTA RP** (FiveM). **20 joueurs par serveur** par défaut. Le **portail d'administration** est sur le **port 6090** : chaque serveur s'y démarre et s'y arrête séparément. L'ISO d'installation calcule la configuration nécessaire pour faire tourner les serveurs en même temps. **Nouveau en 1.0.1** : les noms et nombres de joueurs choisis dans les panneaux sont toujours appliqués (ARK 1.0.5, 7 Days to Die 1.0.5, GTA RP 1.0.3) ; ARK n'apparaît plus en double dans la liste LAN ; le portail (6090) affiche un diagnostic réseau (adresse locale, adresse publique, ports ouverts) ; nouvelle section de dépannage « délai dépassé » (Freebox + routeur TP-Link, NAT loopback). Projet communautaire — Serge Martins · Martins & Cie · inframcie.fr
+Trois serveurs de jeu dédiés **indépendants** sur une seule machine **Debian 13** « trixie » : **ARK: Survival Evolved**, **7 Days to Die** et **GTA RP** (FiveM). **20 joueurs par serveur** par défaut. Le **portail d'administration** est sur le **port 6090** : chaque serveur s'y démarre et s'y arrête séparément. L'ISO d'installation calcule la configuration nécessaire pour faire tourner les serveurs en même temps. **Nouveau en 1.0.2** : installation de l'ISO avec configuration réseau manuelle obligatoire (adresse IP fixe, masque, passerelle, DNS ; plus de DHCP), vérifiée et modifiable au premier démarrage ; serveurs ARK 1.0.6, 7 Days to Die 1.0.6 et GTA RP 1.0.4. **En 1.0.1** : les noms et nombres de joueurs choisis dans les panneaux sont toujours appliqués (ARK 1.0.5, 7 Days to Die 1.0.5, GTA RP 1.0.3) ; ARK n'apparaît plus en double dans la liste LAN ; le portail (6090) affiche un diagnostic réseau (adresse locale, adresse publique, ports ouverts) ; nouvelle section de dépannage « délai dépassé » (Freebox + routeur TP-Link, NAT loopback). Projet communautaire — Serge Martins · Martins & Cie · inframcie.fr
 
 Dépôt : https://github.com/mcie-project/mcie-dedicated-server-vol-1 · ISO : [Releases](https://github.com/mcie-project/mcie-dedicated-server-vol-1/releases) · Problèmes : [Issues](https://github.com/mcie-project/mcie-dedicated-server-vol-1/issues) · compte GitHub mcie-project
 
@@ -49,7 +49,7 @@ Détail du calcul, formules et exemple de machine : [guide, section 2](docs/GUID
 
 **Sur un Debian 13 existant :**
 ```
-unzip mcie-dedicated-server-vol-1-1.0.1-debian13.zip && cd mcie-dedicated-server-vol-1-1.0.1 && sudo sh install.sh --servers ark,7d2d,gtarp --start
+unzip mcie-dedicated-server-vol-1-1.0.2-debian13.zip && cd mcie-dedicated-server-vol-1-1.0.2 && sudo sh install.sh --servers ark,7d2d,gtarp --start
 ```
 Pour ajouter un serveur plus tard : `sudo sh /opt/mcie-ds-installer/install.sh --servers gtarp`. Relancer `install.sh` met à jour une installation existante.
 
@@ -58,9 +58,9 @@ Pour ajouter un serveur plus tard : `sudo sh /opt/mcie-ds-installer/install.sh -
 ```
 sudo apt-get install xorriso cpio gzip curl
 bash iso/construire-iso.sh debian-13.X.0-amd64-netinst.iso
-# → dist/mcie-dedicated-server-vol-1-1.0.1-debian13-amd64.iso + .sha256 (démarrage BIOS et UEFI)
+# → dist/mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso + .sha256 (démarrage BIOS et UEFI)
 ```
-Kit sans cloner le dépôt : `telechargements/mcie-dedicated-server-vol-1-iso-kit-1.0.1-debian13.zip`. **GitHub Actions** : *Actions › ISO › Run workflow*, ou une étiquette `v*` : l'ISO est jointe à la Release ([iso/ISO-RELEASES.md](iso/ISO-RELEASES.md)).
+Kit sans cloner le dépôt : `telechargements/mcie-dedicated-server-vol-1-iso-kit-1.0.2-debian13.zip`. **GitHub Actions** : *Actions › ISO › Run workflow*, ou une étiquette `v*` : l'ISO est jointe à la Release ([iso/ISO-RELEASES.md](iso/ISO-RELEASES.md)).
 
 ## 5. Documentation
 
@@ -76,16 +76,16 @@ Kit sans cloner le dépôt : `telechargements/mcie-dedicated-server-vol-1-iso-ki
 
 | Fichier (`telechargements/`, aussi joint à chaque Release) | Contenu |
 |---|---|
-| `mcie-dedicated-server-vol-1-1.0.1-debian13.zip` | la solution pour une Debian 13 existante (`sudo sh install.sh`) |
-| `mcie-dedicated-server-vol-1-1.0.1-debian13-documentation-pdf-html.zip` | le guide et les guides des trois serveurs (Markdown, HTML, PDF) |
-| `mcie-dedicated-server-vol-1-iso-kit-1.0.1-debian13.zip` | le kit pour construire l'ISO |
+| `mcie-dedicated-server-vol-1-1.0.2-debian13.zip` | la solution pour une Debian 13 existante (`sudo sh install.sh`) |
+| `mcie-dedicated-server-vol-1-1.0.2-debian13-documentation-pdf-html.zip` | le guide et les guides des trois serveurs (Markdown, HTML, PDF) |
+| `mcie-dedicated-server-vol-1-iso-kit-1.0.2-debian13.zip` | le kit pour construire l'ISO |
 | `SHA256SUMS` | sommes de contrôle |
 
 ## 7. Publier sur GitHub
 
 Comme pour MCIE Mail et MCIE Server, avec Git seulement ([PUBLIER.md](PUBLIER.md)) :
-- **Windows** : placez `MCIE-Dedicated-Server-Vol-1-1.0.1-Debian13-depot-github-final.zip` à côté de `publier/publier-github.bat` et double-cliquez sur le `.bat`.
-- **Linux** : `sh publier/publier-github.sh MCIE-Dedicated-Server-Vol-1-1.0.1-Debian13-depot-github-final.zip`.
+- **Windows** : placez `MCIE-Dedicated-Server-Vol-1-1.0.2-Debian13-depot-github-final.zip` à côté de `publier/publier-github.bat` et double-cliquez sur le `.bat`.
+- **Linux** : `sh publier/publier-github.sh MCIE-Dedicated-Server-Vol-1-1.0.2-Debian13-depot-github-final.zip`.
 
 Chaque version s'ajoute aux précédentes, sans les remplacer. Son étiquette lance la construction de l'ISO et crée la Release.
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>MCIE GTA RP Manager 1.0.3 — Guide</title>
+  <title>MCIE GTA RP Manager 1.0.4 — Guide</title>
   <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -362,7 +362,7 @@ tard à txAdmin.</p>
 <h2 id="créer-la-clé-usb-et-installer">5. Créer la clé USB et
 installer</h2>
 <ol type="1">
-<li>Récupérez <code>mcie-gtarp-manager-1.0.3-debian13-amd64.iso</code>.
+<li>Récupérez <code>mcie-gtarp-manager-1.0.4-debian13-amd64.iso</code>.
 Il se trouve dans la page <strong>Releases</strong> du dépôt GitHub, ou
 vous pouvez le construire vous-même (section 10).</li>
 <li>Copiez-le sur une clé USB de 2 Go ou plus avec
@@ -380,6 +380,22 @@ ordinateur (Belge, Suisse romande, Canadien français, QWERTY…). Ce choix
 est appliqué au système installé, et l’assistant du premier démarrage le
 vérifie avant de demander les mots de passe (test et changement
 possibles). Le nom de machine proposé est <code>mcie-gtarp</code>.</li>
+<li><strong>Réseau : configuration manuelle (obligatoire).</strong>
+L’installeur ne prend pas d’adresse automatique (DHCP) : il vous
+demande, l’un après l’autre, l’<strong>adresse IP fixe</strong> du
+serveur (par exemple <code>192.168.0.20</code>), le
+<strong>masque</strong> (<code>255.255.255.0</code> pour un réseau en
+192.168.0.x), la <strong>passerelle</strong> (l’adresse de votre box ou
+de votre routeur, par exemple <code>192.168.0.254</code> pour un routeur
+TP-Link, <code>192.168.1.254</code> pour une Freebox seule) et le ou les
+<strong>serveurs DNS</strong> (l’adresse de la box, ou
+<code>1.1.1.1</code>). Choisissez une adresse <strong>libre et hors de
+la plage DHCP</strong> du routeur. Un serveur de jeu doit toujours
+garder la même adresse, sinon les redirections de ports cessent de
+fonctionner. Si une valeur est fausse, l’installeur ne pourra pas
+télécharger les paquets : revenez en arrière et corrigez-la. Au premier
+démarrage, l’assistant affiche la configuration réseau et permet de la
+<strong>modifier</strong>.</li>
 <li><strong>Mots de passe</strong> : l’installeur demande le mot de
 passe <code>root</code>, puis crée votre compte utilisateur.</li>
 <li><strong>Écrans MCIE</strong>, avant le partitionnement :
@@ -543,9 +559,9 @@ redirigez le port sur la box <strong>et</strong> sur le routeur.</p>
 <h2 id="installer-sans-liso-construire-liso">10. Installer sans l’ISO /
 construire l’ISO</h2>
 <p><strong>Sur une Debian 13 existante</strong> (fichier
-<code>telechargements/mcie-gtarp-manager-1.0.3-debian13.zip</code>)
+<code>telechargements/mcie-gtarp-manager-1.0.4-debian13.zip</code>)
 :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-gtarp-manager-1.0.3-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-gtarp-manager-1.0.3</span>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-gtarp-manager-1.0.4-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-gtarp-manager-1.0.4</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh install.sh <span class="at">--with-server</span> <span class="at">--players</span> 15 <span class="at">--framework</span> esx <span class="at">--start</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ajoutez --license cfxk_… pour préremplir la clé dans txAdmin</span></span></code></pre></div>
 <p>Relancer <code>sudo sh install.sh</code> plus tard <strong>met à

@@ -15,7 +15,7 @@
 set -euo pipefail
 
 PRODUCT="MCIE GTA RP Manager"
-VERSION="1.0.3"
+VERSION="1.0.4"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR=/opt/mcie-gtarp-manager
 CONF_DIR=/etc/mcie-gtarp

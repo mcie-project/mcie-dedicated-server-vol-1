@@ -30,7 +30,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 PRODUCT = "MCIE ARK Server Manager"
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("MCIE_ARK_DATA", "/var/lib/mcie-ark"))

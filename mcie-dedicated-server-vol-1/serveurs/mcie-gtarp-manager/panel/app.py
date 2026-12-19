@@ -33,7 +33,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 PRODUCT = "MCIE GTA RP Manager"
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("MCIE_GTARP_DATA", "/var/lib/mcie-gtarp"))

@@ -82,11 +82,80 @@ net_ok() {
   if on gtarp; then getent hosts runtime.fivem.net >/dev/null 2>&1 || return 1; fi
   return 0
 }
-until net_ok; do
-  if ! whiptail --title "$T" --yes-button "Réessayer" --no-button "Plus tard" --yesno \
-      "Pas de connexion Internet.\n\nVérifiez le câble réseau ou la box, puis réessayez.\n\n« Plus tard » : l'assistant se relancera au prochain démarrage.\nVous pouvez aussi lancer à tout moment :\n  sudo $SRC/iso/mcie-firstboot.sh" 15 $W; then
-    clear; exit 0
+# --- Réseau : adresse fixe saisie à la main pendant l'installation (pas de DHCP)
+net_iface() { ip -o -4 route show default 2>/dev/null | awk '{print $5; exit}'; }
+net_iface_any() { local i; i=$(net_iface); [[ -n "$i" ]] && { echo "$i"; return; }
+  ip -o link show 2>/dev/null | awk -F': ' '$2!="lo"{print $2; exit}' | cut -d@ -f1; }
+net_show() {
+  local i a g d
+  i=$(net_iface_any); a=$(ip -o -4 addr show dev "$i" 2>/dev/null | awk '{print $4; exit}')
+  g=$(ip -o -4 route show default 2>/dev/null | awk '{print $3; exit}')
+  d=$(awk '/^nameserver/{printf "%s ", $2}' /etc/resolv.conf 2>/dev/null)
+  printf 'Carte réseau : %s\nAdresse IP   : %s\nPasserelle   : %s\nDNS          : %s' "${i:-?}" "${a:-aucune}" "${g:-aucune}" "${d:-aucun}"
+}
+ip_ok() { [[ "$1" =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+  local o; for o in "${BASH_REMATCH[@]:1}"; do (( o <= 255 )) || return 1; done; }
+net_edit() {
+  local i a g d cidr ip pfx
+  i=$(net_iface_any)
+  a=$(ip -o -4 addr show dev "$i" 2>/dev/null | awk '{print $4; exit}')
+  g=$(ip -o -4 route show default 2>/dev/null | awk '{print $3; exit}')
+  d=$(awk '/^nameserver/{printf "%s ", $2}' /etc/resolv.conf 2>/dev/null); d=${d% }
+  while true; do
+    cidr=$(whiptail --title "$T" --inputbox "Adresse IP fixe du serveur, avec le masque en notation /xx\n(ex. : 192.168.0.20/24 pour le masque 255.255.255.0) :\n\nChoisissez une adresse hors de la plage DHCP de votre routeur." 13 $W "${a:-192.168.0.20/24}" 3>&1 1>&2 2>&3) || return 1
+    ip=${cidr%/*}; pfx=${cidr#*/}; [[ "$cidr" == */* ]] || pfx=24
+    if ip_ok "$ip" && [[ "$pfx" =~ ^[0-9]+$ ]] && (( pfx >= 8 && pfx <= 30 )); then break; fi
+    msg "Adresse invalide. Exemple : 192.168.0.20/24" 8
+  done
+  while true; do
+    g=$(whiptail --title "$T" --inputbox "Passerelle (adresse de votre box ou de votre routeur) :" 10 $W "${g:-192.168.0.254}" 3>&1 1>&2 2>&3) || return 1
+    ip_ok "$g" && break; msg "Adresse de passerelle invalide." 8
+  done
+  while true; do
+    d=$(whiptail --title "$T" --inputbox "Serveur(s) DNS, séparés par des espaces\n(ex. : l'adresse de la box, ou 1.1.1.1 9.9.9.9) :" 11 $W "${d:-$g 1.1.1.1}" 3>&1 1>&2 2>&3) || return 1
+    local okd=1 x; for x in $d; do ip_ok "$x" || okd=0; done
+    [[ -n "$d" && $okd == 1 ]] && break; msg "Adresse DNS invalide." 8
+  done
+  [[ -f /etc/network/interfaces ]] && cp -a /etc/network/interfaces "/etc/network/interfaces.mcie-$(date +%Y%m%d-%H%M%S)"
+  cat > /etc/network/interfaces <<NETEOF
+# Réseau configuré par l'assistant MCIE (adresse fixe)
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback
+
+allow-hotplug $i
+iface $i inet static
+	address $ip/$pfx
+	gateway $g
+NETEOF
+  : > /etc/resolv.conf; for x in $d; do echo "nameserver $x" >> /etc/resolv.conf; done
+  ip addr flush dev "$i" 2>/dev/null; ifdown "$i" >/dev/null 2>&1; ifup "$i" >/dev/null 2>&1 || systemctl restart networking >/dev/null 2>&1
+  sleep 2
+  msg "Nouvelle configuration réseau :\n\n$(net_show)" 12
+}
+while true; do
+  if whiptail --title "$T" --yes-button "C'est correct" --no-button "Modifier" --yesno \
+"Configuration réseau saisie pendant l'installation (adresse fixe) :
+
+$(net_show)
+
+Le serveur garde toujours cette adresse : c'est elle qu'il faut utiliser
+pour les redirections de ports de la box et du routeur." 17 $W; then
+    break
   fi
+  net_edit || true
+done
+
+until net_ok; do
+  CH=$(whiptail --title "$T" --nocancel --menu "Pas de connexion Internet.\n\n$(net_show)\n\nVérifiez le câble, l'adresse IP, la passerelle et le DNS." 20 $W 3 \
+      retry "Réessayer" \
+      edit "Modifier la configuration réseau" \
+      later "Plus tard (l'assistant se relancera au prochain démarrage)" 3>&1 1>&2 2>&3) || CH=retry
+  case "$CH" in
+    edit) net_edit || true ;;
+    later) clear; echo "Relancez l'assistant à tout moment : sudo $SRC/iso/mcie-firstboot.sh"; exit 0 ;;
+  esac
   sleep 3
 done
 
