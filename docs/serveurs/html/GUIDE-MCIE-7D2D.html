@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>MCIE 7D2D Manager 1.0.6 — Guide</title>
+  <title>MCIE 7D2D Manager 1.0.7 — Guide</title>
   <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -359,7 +359,7 @@ joueurs doivent aussi avoir la même version du jeu que le serveur.</p>
 <hr />
 <h2 id="créer-la-clé-usb">4. Créer la clé USB</h2>
 <ol type="1">
-<li>Récupérez <code>mcie-7d2d-manager-1.0.6-debian13-amd64.iso</code>.
+<li>Récupérez <code>mcie-7d2d-manager-1.0.7-debian13-amd64.iso</code>.
 Il se trouve dans la page <strong>Releases</strong> du dépôt GitHub, ou
 vous pouvez le construire vous-même (section 9).</li>
 <li>Copiez-le sur une clé USB de 2 Go ou plus. <strong>Le contenu de la
@@ -368,7 +368,7 @@ clé sera effacé.</strong>
 <li>Sous Windows : <a href="https://rufus.ie">Rufus</a> (mode
 <strong>DD</strong> si demandé) ou balenaEtcher.</li>
 <li>Sous Linux :
-<code>sudo dd if=mcie-7d2d-manager-1.0.6-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></li>
+<code>sudo dd if=mcie-7d2d-manager-1.0.7-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></li>
 </ul></li>
 <li>Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte
 mère). L’ISO démarre en BIOS comme en UEFI.</li>
@@ -599,9 +599,9 @@ redirigez les ports sur la box <strong>et</strong> sur le routeur.</p>
 <h2 id="installer-sans-liso-construire-liso">9. Installer sans l’ISO /
 construire l’ISO</h2>
 <p><strong>Sur une Debian 13 existante</strong> (fichier
-<code>telechargements/mcie-7d2d-manager-1.0.6-debian13.zip</code> du
+<code>telechargements/mcie-7d2d-manager-1.0.7-debian13.zip</code> du
 dépôt ou de la Release) :</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-7d2d-manager-1.0.6-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-7d2d-manager-1.0.6</span>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-7d2d-manager-1.0.7-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-7d2d-manager-1.0.7</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh install.sh <span class="at">--with-game</span> <span class="at">--players</span> 8 <span class="at">--world</span> RWG:8192 <span class="at">--crossplay</span> <span class="at">--start</span></span></code></pre></div>
 <p>Relancer <code>sudo sh install.sh</code> plus tard <strong>met à
 jour</strong> le panneau. La configuration, les mots de passe et les
@@ -727,6 +727,16 @@ serverconfig.xml et le recopie dans le dossier du serveur.</p>
 <p><strong>Le serveur apparaît deux fois dans la liste LAN.</strong>
 Vérifiez que la machine n’a qu’une adresse IP sur le réseau local, avec
 une réservation DHCP sur le routeur.</p>
+<p><strong>« Délai dépassé », même sur le réseau local : regardez
+d’abord le diagnostic.</strong> Dans le panneau, ouvrez <em>Tableau de
+bord › Connexion des joueurs</em>. En console, tapez
+<code>sudo mcie-diagnostic-7d2d</code>. Le diagnostic indique si le port
+26900 est réellement à l’écoute en TCP et en UDP et relève les erreurs
+du journal (Steam, Epic Online Services, port occupé). Port fermé alors
+que le serveur est en marche : le monde est encore en chargement,
+attendez la fin. Erreur Steam ou EOS : redémarrez le serveur. Depuis la
+version 1.0.7, il attend le réseau et répare steamclient.so avant chaque
+démarrage.</p>
 <p><strong>« Délai dépassé » en se connectant en ligne.</strong> Dans
 presque tous les cas, le problème vient du réseau, pas du serveur :</p>
 <ol type="1">

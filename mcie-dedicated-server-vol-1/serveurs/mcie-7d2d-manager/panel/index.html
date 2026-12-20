@@ -549,6 +549,7 @@ function dashboardHtml(){
     <div class="card"><h3>Processeur</h3><div class="big" id="dCpu">…</div><div class="small">4 cœurs minimum. 7 Days to Die dépend surtout de la fréquence d'un cœur (lune de sang).</div></div>
   </div>
   <div class="group"><h2>Maintenance</h2><div class="row"><div><div class="lbl">Mettre à jour 7 Days to Die</div><div class="help">Télécharge la dernière version de la branche choisie (onglet Lancement), serveur arrêté. Suivi dans « Journaux ».</div></div><div class="ctrl"><button onclick="srv('update')">⬇ Mettre à jour</button></div></div>
+  <div class="row"><div><div class="lbl">Connexion des joueurs</div><div class="help" id="dNet">…</div></div><div></div></div>
   <div class="row"><div><div class="lbl">Dossiers</div><div class="help mono" id="dPaths"></div></div><div></div></div></div>`:''}
   <div class="group"><h2>Calculateur de mémoire (RAM)</h2>
     <div class="calc">
@@ -578,6 +579,13 @@ document.addEventListener('input',e=>{if(['cWorld','cPlayers','cMods'].includes(
 document.addEventListener('change',e=>{if(e.target.id==='cWorld'){e.target.dataset.user='1';updateCalc();}});
 
 const STATES={active:['En marche','ok'],activating:['Démarrage…','warn'],deactivating:['Arrêt…','warn'],inactive:['Arrêté','bad'],failed:['En échec','bad'],unknown:['Inconnu','warn']};
+function netHtml(n){
+  if(!n) return '';
+  const pills=(n.ports||[]).map(p=>{const c=p.ouvert===null?'var(--warn)':p.ouvert?'var(--ok)':'var(--bad)';return `<span style="display:inline-block;margin:2px 6px 2px 0;padding:1px 8px;border-radius:10px;border:1px solid ${c};color:${c}">${p.port}/${p.proto} ${p.ouvert===null?'inconnu':p.ouvert?'à l\'écoute':'fermé'}</span>`;}).join('');
+  const pb=(n.problemes||[]).map(m=>`<div style="color:var(--warn)">⚠ ${esc(m)}</div>`).join('');
+  const ok=n.pret?`<div style="color:var(--ok)">✔ Le serveur accepte les connexions sur ${esc(n.ipLocale||'?')}. Si « délai dépassé » persiste en ligne, le blocage vient des redirections de ports de la box ou du routeur (voir le guide).</div>`:'';
+  return `Adresse locale : <b>${esc(n.ipLocale||'?')}</b><br>${pills}${ok}${pb}`;
+}
 async function refreshStatus(){
   if(!online) return;
   try{
@@ -595,6 +603,7 @@ async function refreshStatus(){
       if(s.diskTotal){const u=s.diskTotal-s.diskFree,pc=u/s.diskTotal*100;$('#dDisk').textContent=`${(s.diskFree/GB).toFixed(0)} Go libres`;const b=$('#dDiskBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>80?'var(--warn)':'var(--ok)';}
       $('#dCpu').textContent=`${s.cpus||'?'} cœur(s)`+(s.load!==undefined?` · charge ${s.load.toFixed(2)}`:'');
       $('#dPaths').innerHTML=`Jeu : ${esc(status.serverDir)}<br>Configuration : ${esc(status.configFile)}<br>Sauvegardes : ${esc(status.userData)}/Saves`;
+      if($('#dNet')) $('#dNet').innerHTML=netHtml(status.net);
       updateCalc();
     }
     if($('#portsHelp')) $('#portsHelp').innerHTML=portsText();

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>MCIE Dedicated Server Volume 1 1.0.2 — Guide</title>
+  <title>MCIE Dedicated Server Volume 1 1.0.3 — Guide</title>
   <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -379,7 +379,7 @@ Die est le plus exigeant.</p>
 <h2 id="créer-la-clé-usb">3. Créer la clé USB</h2>
 <ol type="1">
 <li>Récupérez
-<code>mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso</code>. Il se
+<code>mcie-dedicated-server-vol-1-1.0.3-debian13-amd64.iso</code>. Il se
 trouve dans les <strong>Releases</strong> du dépôt GitHub, ou vous
 pouvez le construire vous-même (section 9).</li>
 <li>Copiez l’ISO sur une clé USB d’au moins 2 Go. <strong>Le contenu de
@@ -388,7 +388,7 @@ la clé est effacé.</strong>
 <li>Sous Windows : <strong>Rufus</strong>, en mode <strong>DD</strong>
 quand il le demande. balenaEtcher et Ventoy conviennent aussi.</li>
 <li>Sous Linux :
-<code>sudo dd if=mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></li>
+<code>sudo dd if=mcie-dedicated-server-vol-1-1.0.3-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></li>
 </ul></li>
 <li>Démarrez la machine sur la clé : touche F12, F11, F8 ou Échap selon
 la carte mère. L’ISO démarre en mode BIOS comme en UEFI.</li>
@@ -592,9 +592,9 @@ sur le routeur.</p>
 <h2 id="installer-sans-liso-construire-liso">9. Installer sans l’ISO /
 construire l’ISO</h2>
 <p><strong>Sur une Debian 13 existante</strong> (fichier
-<code>telechargements/mcie-dedicated-server-vol-1-1.0.2-debian13.zip</code>)
+<code>telechargements/mcie-dedicated-server-vol-1-1.0.3-debian13.zip</code>)
 :</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-dedicated-server-vol-1-1.0.2-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-dedicated-server-vol-1-1.0.2</span>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> mcie-dedicated-server-vol-1-1.0.3-debian13.zip <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mcie-dedicated-server-vol-1-1.0.3</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh install.sh                                   <span class="co"># questions : serveurs, puis mot de passe</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh install.sh <span class="at">--servers</span> ark,7d2d,gtarp <span class="at">--yes</span> <span class="at">--start</span>   <span class="co"># les trois, 20 joueurs chacun</span></span></code></pre></div>
 <p>Options : <code>--ark-players</code>, <code>--ark-map</code>,
@@ -692,7 +692,7 @@ quelques minutes. ARK met de 2 à 5 minutes à démarrer.</td>
 <td>Le nom ou le nombre de joueurs n’est pas celui du panneau</td>
 <td>Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un
 réglage enregistré pendant que le serveur tourne est appliqué au
-prochain démarrage. Depuis la version 1.0.2, il est toujours réappliqué
+prochain démarrage. Depuis la version 1.0.3, il est toujours réappliqué
 : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de
 commande, et le titre de la liste FiveM suit le nom du serveur.</td>
 </tr>
@@ -731,6 +731,18 @@ affilié à ces sociétés ni approuvé par elles. Les serveurs sont
 téléchargés depuis leurs sources officielles (SteamCMD et Cfx.re).</p>
 <h2 id="délai-dépassé-en-se-connectant-en-ligne">12. « Délai dépassé »
 en se connectant en ligne</h2>
+<p><strong>Commencez par le diagnostic du jeu concerné.</strong> Chaque
+panneau a une zone <em>Tableau de bord › Connexion des joueurs</em>. En
+console, tapez <code>sudo mcie-diagnostic-ark</code>,
+<code>sudo mcie-diagnostic-7d2d</code> ou
+<code>sudo mcie-diagnostic-gtarp</code>. Le diagnostic montre si les
+ports du jeu sont réellement à l’écoute et relève les erreurs connues
+(Steam, Epic, clé FiveM, serveur FiveM non lancé dans txAdmin). Si le
+port est fermé, ou si une erreur est signalée, le problème est sur le
+serveur : les redirections de la box n’y changeront rien. Depuis la
+version 1.0.3, chaque serveur attend le réseau avant de démarrer, ce qui
+corrige la cause la plus fréquente après un redémarrage de la
+machine.</p>
 <p>Le portail (port 6090) a une zone <strong>Diagnostic réseau</strong>.
 Elle indique l’adresse locale du serveur, son adresse publique, et si
 les ports de chaque jeu sont <strong>à l’écoute</strong>. Si les ports

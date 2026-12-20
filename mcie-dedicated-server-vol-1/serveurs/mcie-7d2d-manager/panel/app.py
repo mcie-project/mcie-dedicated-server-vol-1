@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 PRODUCT = "MCIE 7D2D Manager"
 APPID = "294420"
 BASE = Path(__file__).resolve().parent
@@ -215,6 +215,149 @@ def install_info():
     except OSError:
         pass
     return res
+
+
+# ---------------------------------------------------------------- réseau : diagnostic « délai dépassé »
+def local_ip():
+    """Adresse IPv4 principale de la machine (aucun paquet n'est envoyé)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))
+            return s.getsockname()[0]
+    except OSError:
+        return ""
+
+
+def has_default_route():
+    try:
+        with open("/proc/net/route") as f:
+            return any(len(l.split()) > 2 and l.split()[1] == "00000000" for l in f.read().splitlines()[1:])
+    except OSError:
+        return True
+
+
+def wait_network(max_wait=120, host="api.steampowered.com"):
+    """Au démarrage de la machine, attend l'adresse IP, la passerelle et le DNS.
+    Sans cela, le jeu démarre avant le réseau : sa connexion aux services en ligne
+    (Steam, Epic, Cfx.re) échoue et les joueurs obtiennent « délai dépassé »."""
+    end = time.time() + max_wait
+    while time.time() < end:
+        ip = local_ip()
+        if ip and not ip.startswith("127.") and has_default_route():
+            try:
+                socket.getaddrinfo(host, 443)
+                return True
+            except OSError:
+                pass
+        time.sleep(2)
+    print(f"Réseau non prêt après {max_wait} s : démarrage quand même.", flush=True)
+    return False
+
+
+def listening_ports():
+    """Ports TCP/UDP à l'écoute sur la machine : {("tcp", 26900), ("udp", 26900), …}."""
+    res = set()
+    try:
+        out = subprocess.run(["ss", "-H", "-lntu"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    for line in out.splitlines():
+        f = line.split()
+        if len(f) >= 5:
+            try:
+                res.add((f[0].lower(), int(f[4].rsplit(":", 1)[1])))
+            except (ValueError, IndexError):
+                pass
+    return res
+
+
+def ensure_steamclient(fallback=(), targets=()):
+    """Les serveurs Steam sous Linux cherchent steamclient.so dans ~/.steam/sdk64 (et sdk32).
+    S'il manque : « SteamAPI_Init() failed », le serveur tourne mais n'accepte pas les
+    joueurs Steam, qui restent bloqués jusqu'au « délai dépassé »."""
+    home = Path(os.environ.get("HOME") or Path.home())
+    done = []
+    for arch, sdk in (("linux64", "sdk64"), ("linux32", "sdk32")):
+        sdk_dir = home / ".steam" / sdk
+        src = None
+        for base in (home / ".local/share/Steam/steamcmd", home / ".steam/steamcmd", home / ".local/share/Steam",
+                     home / ".steam/steam", home / "Steam", home / "steamcmd"):
+            cand = base / arch / "steamclient.so"
+            if cand.is_file() and cand.resolve().parent != sdk_dir.resolve():
+                src = cand
+                break
+        if src is None and arch == "linux64":
+            src = next((Path(c) for c in fallback if Path(c).is_file()), None)
+        if src is None:
+            continue
+        dst = sdk_dir / "steamclient.so"
+        try:
+            # ~/.steam/sdk64 peut être un lien vers le dossier de SteamCMD : on n'y touche pas s'il est valide
+            if sdk_dir.is_symlink() and dst.is_file():
+                pass
+            elif not dst.is_file() or dst.stat().st_size != src.stat().st_size:
+                sdk_dir.mkdir(parents=True, exist_ok=True)
+                if dst.is_symlink() or dst.exists():
+                    dst.unlink()
+                shutil.copy2(src, dst)
+                done.append(str(dst))
+            if arch == "linux64":
+                for t in map(Path, targets):
+                    if t.parent.is_dir() and not t.exists():
+                        shutil.copy2(src, t)
+                        done.append(str(t))
+        except OSError as e:
+            print(f"steamclient.so : copie impossible vers {dst} ({e})", flush=True)
+    return done
+
+
+def steamclient_ok():
+    home = Path(os.environ.get("HOME") or Path.home())
+    return (home / ".steam" / "sdk64" / "steamclient.so").is_file()
+
+
+def net_status(expected, log_text, problems_re, starting_msg):
+    """Diagnostic affiché dans le tableau de bord : ports réellement à l'écoute et erreurs du journal."""
+    lst = listening_ports()
+    running = is_running()
+    ports = [{"proto": pr.upper(), "port": po, "ouvert": None if lst is None else (pr, po) in lst} for pr, po in expected]
+    problems = []
+    for rx, msg in problems_re:
+        if re.search(rx, log_text or "", re.I | re.M) and msg not in problems:
+            problems.append(msg)
+    if not running:
+        problems.insert(0, "Le serveur est arrêté : démarrez-le, sinon les joueurs obtiennent « délai dépassé ».")
+    elif lst is not None and not all(p["ouvert"] for p in ports):
+        problems.insert(0, starting_msg)
+    return {"ipLocale": local_ip(), "ports": ports, "problemes": problems, "enMarche": running,
+            "pret": running and lst is not None and all(p["ouvert"] for p in ports) and not problems}
+
+
+PROBLEMS_7D2D = [
+    (r"SteamAPI_Init\(\) failed|\[S_API FAIL\]|steamclient\.so.*(not found|cannot open)",
+     "Steam ne s'est pas initialisé (steamclient.so introuvable) : les joueurs Steam ne peuvent pas entrer. "
+     "Redémarrez le serveur : le panneau répare ce fichier avant chaque démarrage."),
+    (r"\[EOS\].*(login failed|failed to (log ?in|create|connect)|EOS_InvalidAuth|EOS_TimedOut|EOS_NoConnection)",
+     "La connexion aux services Epic Online Services (EOS) a échoué au démarrage du serveur : "
+     "vérifiez Internet et le DNS de la machine, puis redémarrez le serveur."),
+    (r"Address already in use|could not bind|failed to bind",
+     "Un port du jeu est déjà utilisé par un autre programme (deux serveurs sur le même port ?)."),
+]
+
+
+def game_ports():
+    xml = read_text(config_file())
+    try:
+        p = int(get_prop(xml, "ServerPort") or 26900)
+    except ValueError:
+        p = 26900
+    return [("tcp", p), ("udp", p)]
+
+
+def net_diag():
+    return net_status(game_ports(), tail(log_file(), 400_000, 4000), PROBLEMS_7D2D,
+                      "Le serveur démarre encore (chargement ou génération du monde : jusqu'à 20 minutes) : "
+                      "le port du jeu s'ouvre à la fin. Une connexion avant donne « délai dépassé ».")
 
 
 # ---------------------------------------------------------------- lancement
@@ -529,7 +672,7 @@ class Handler(BaseHTTPRequestHandler):
                     "version": VERSION, "product": PRODUCT, "state": service_state(), "installed": exe.exists(),
                     "serverDir": str(server_dir()), "configFile": str(config_file()),
                     "userData": CONF["user_data"], "updating": UPDATE["running"], "service": CONF["service"],
-                    "system": sysinfo(), "install": install_info(),
+                    "system": sysinfo(), "install": install_info(), "net": net_diag(),
                 })
             if path == "/api/config":
                 return self._send(200, {"xml": read_text(config_file()), "path": str(config_file()),
@@ -646,9 +789,14 @@ def prepare_start():
     - vérifie que serverconfig.xml est valide (sinon, reprend la dernière sauvegarde valide,
       pour que le serveur ne démarre pas avec les réglages par défaut « My Game Host ») ;
     - recopie la configuration dans le dossier du serveur (serverconfig.xml) ;
-    - régénère start.sh."""
+    - régénère start.sh ;
+    - attend que le réseau soit prêt et vérifie steamclient.so (sinon « délai dépassé »)."""
     cfg = config_file()
     msgs = []
+    wait_network()
+    for f in ensure_steamclient(fallback=[server_dir() / "steamclient.so"],
+                                targets=[server_dir() / "7DaysToDieServer_Data" / "Plugins" / "x86_64" / "steamclient.so"]):
+        msgs.append(f"steamclient.so installé : {f}")
     try:
         validate_xml(read_text(cfg))
     except ValueError as e:
@@ -672,6 +820,18 @@ def prepare_start():
     return msgs
 
 
+def print_diag(n):
+    print(f"{PRODUCT} {VERSION} — connexion des joueurs")
+    print(f"  Adresse locale : {n['ipLocale'] or '?'}    serveur : {'en marche' if n['enMarche'] else 'arrêté'}")
+    for p in n["ports"]:
+        print(f"  {p['port']}/{p['proto']:<4} {'inconnu' if p['ouvert'] is None else 'à l’écoute' if p['ouvert'] else 'FERMÉ'}")
+    for m in n["problemes"]:
+        print("  ⚠ " + m)
+    if n["pret"]:
+        print("  ✔ Le serveur accepte les connexions. Si « délai dépassé » persiste en ligne : redirections de ports "
+              "de la box / du routeur, NAT loopback ou IP partagée (voir le guide).")
+
+
 def main():
     ap = argparse.ArgumentParser(description=PRODUCT)
     ap.add_argument("--setup", action="store_true", help="configuration initiale")
@@ -683,6 +843,7 @@ def main():
     ap.add_argument("--set-prop", nargs=2, action="append", metavar=("NOM", "VALEUR"),
                     help="modifie une propriété du serverconfig.xml")
     ap.add_argument("--write-start", action="store_true", help="régénère start.sh")
+    ap.add_argument("--diagnostic", action="store_true", help="diagnostic de connexion des joueurs (« délai dépassé »)")
     ap.add_argument("--prepare-start", action="store_true",
                     help="avant chaque démarrage : vérifie et recopie serverconfig.xml, régénère start.sh")
     a = ap.parse_args()
@@ -696,6 +857,9 @@ def main():
     if a.set_prop:
         p = config_file()
         p.write_text(set_props(read_text(p), dict(a.set_prop)), "utf-8")
+        return
+    if a.diagnostic:
+        print_diag(net_diag())
         return
     if a.write_start:
         write_start_script()

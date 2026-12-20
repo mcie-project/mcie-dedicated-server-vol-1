@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 1.0.3
+- Serveurs mis à jour : MCIE ARK Server Manager 1.0.7, MCIE 7D2D Manager 1.0.7, MCIE GTA RP Manager 1.0.5.
+- Correction du « délai dépassé » à la connexion aux trois jeux : chaque serveur attend que le réseau soit prêt avant de démarrer ; steamclient.so vérifié et réparé (ARK, 7 Days to Die) ; carte réseau à adresse fixe en « auto » ; ports ouverts si un pare-feu est actif.
+- Chaque panneau affiche une zone « Connexion des joueurs » ; diagnostic en console : `sudo mcie-diagnostic-ark`, `sudo mcie-diagnostic-7d2d`, `sudo mcie-diagnostic-gtarp`.
+- Assistant du premier démarrage : la configuration réseau saisie utilise « auto ».
+
 ## 1.0.2
 - ISO : configuration réseau manuelle obligatoire pendant l'installation (adresse IP fixe, masque, passerelle, DNS ; DHCP désactivé).
 - Premier démarrage : affichage et modification de la configuration réseau ; sans Internet, choix « Modifier la configuration réseau ».

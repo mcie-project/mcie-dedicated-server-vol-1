@@ -91,10 +91,10 @@ Si une seule condition manque, les joueurs PC entrent quand même, mais **les co
 
 ## 4. Créer la clé USB
 
-1. Récupérez `mcie-7d2d-manager-1.0.6-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-7d2d-manager-1.0.7-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez-le sur une clé USB de 2 Go ou plus. **Le contenu de la clé sera effacé.**
    - Sous Windows : [Rufus](https://rufus.ie) (mode **DD** si demandé) ou balenaEtcher.
-   - Sous Linux : `sudo dd if=mcie-7d2d-manager-1.0.6-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-7d2d-manager-1.0.7-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 
 ## 5. Installation pas à pas
@@ -172,9 +172,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-7d2d-manager-1.0.6-debian13.zip` du dépôt ou de la Release) :
+**Sur une Debian 13 existante** (fichier `telechargements/mcie-7d2d-manager-1.0.7-debian13.zip` du dépôt ou de la Release) :
 ```bash
-unzip mcie-7d2d-manager-1.0.6-debian13.zip && cd mcie-7d2d-manager-1.0.6
+unzip mcie-7d2d-manager-1.0.7-debian13.zip && cd mcie-7d2d-manager-1.0.7
 sudo sh install.sh --with-game --players 8 --world RWG:8192 --crossplay --start
 ```
 Relancer `sudo sh install.sh` plus tard **met à jour** le panneau. La configuration, les mots de passe et les sauvegardes sont conservés.
@@ -224,6 +224,8 @@ sudo -u sdtd MCIE_7D2D_CONF=/etc/mcie-7d2d/panel.json MCIE_7D2D_DATA=/var/lib/mc
 **Le nom ou le nombre de joueurs n'est pas celui du panneau.** Utilisez **« Enregistrer et redémarrer »**. Si vous cliquez seulement sur « Enregistrer » pendant que le serveur tourne, les réglages sont appliqués au **prochain démarrage**. Depuis la version de décembre 2026, le panneau les réapplique automatiquement juste avant chaque démarrage : il vérifie serverconfig.xml et le recopie dans le dossier du serveur.
 
 **Le serveur apparaît deux fois dans la liste LAN.** Vérifiez que la machine n'a qu'une adresse IP sur le réseau local, avec une réservation DHCP sur le routeur.
+
+**« Délai dépassé », même sur le réseau local : regardez d'abord le diagnostic.** Dans le panneau, ouvrez *Tableau de bord › Connexion des joueurs*. En console, tapez `sudo mcie-diagnostic-7d2d`. Le diagnostic indique si le port 26900 est réellement à l'écoute en TCP et en UDP et relève les erreurs du journal (Steam, Epic Online Services, port occupé). Port fermé alors que le serveur est en marche : le monde est encore en chargement, attendez la fin. Erreur Steam ou EOS : redémarrez le serveur. Depuis la version 1.0.7, il attend le réseau et répare steamclient.so avant chaque démarrage.
 
 **« Délai dépassé » en se connectant en ligne.** Dans presque tous les cas, le problème vient du réseau, pas du serveur :
 

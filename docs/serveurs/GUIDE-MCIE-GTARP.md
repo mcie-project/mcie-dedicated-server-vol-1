@@ -97,7 +97,7 @@ FiveM exige une **clé de licence de serveur** :
 
 ## 5. Créer la clé USB et installer
 
-1. Récupérez `mcie-gtarp-manager-1.0.4-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
+1. Récupérez `mcie-gtarp-manager-1.0.5-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
 2. Copiez-le sur une clé USB de 2 Go ou plus avec **Rufus** (mode **DD**), balenaEtcher, Ventoy ou `dd`. **Le contenu de la clé sera effacé.**
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 4. Choisissez « Installer MCIE GTA RP Manager (graphique) ». Langue et fuseau horaire sont préréglés en français. Clavier : pendant l'installation, la disposition du clavier est demandée avec **Français (AZERTY)** déjà sélectionné : appuyez sur Entrée pour garder l'AZERTY, ou choisissez la disposition du clavier de votre ordinateur (Belge, Suisse romande, Canadien français, QWERTY…). Ce choix est appliqué au système installé, et l'assistant du premier démarrage le vérifie avant de demander les mots de passe (test et changement possibles). Le nom de machine proposé est `mcie-gtarp`.
@@ -169,9 +169,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 10. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-gtarp-manager-1.0.4-debian13.zip`) :
+**Sur une Debian 13 existante** (fichier `telechargements/mcie-gtarp-manager-1.0.5-debian13.zip`) :
 ```bash
-unzip mcie-gtarp-manager-1.0.4-debian13.zip && cd mcie-gtarp-manager-1.0.4
+unzip mcie-gtarp-manager-1.0.5-debian13.zip && cd mcie-gtarp-manager-1.0.5
 sudo sh install.sh --with-server --players 15 --framework esx --start
 # ajoutez --license cfxk_… pour préremplir la clé dans txAdmin
 ```
@@ -218,6 +218,8 @@ sudo -u fivem MCIE_GTARP_CONF=/etc/mcie-gtarp/panel.json MCIE_GTARP_DATA=/var/li
 **Le nom ou le nombre de joueurs n'est pas celui du panneau.** Utilisez **« Enregistrer et redémarrer »**. Si vous cliquez seulement sur « Enregistrer » pendant que le serveur tourne, les réglages sont appliqués au **prochain démarrage**. Depuis la version de décembre 2026, le panneau les réapplique automatiquement juste avant chaque démarrage : le titre affiché par la liste FiveM (sv_projectName) suit le nom du serveur.
 
 **Le serveur apparaît deux fois dans la liste LAN.** Vérifiez que la machine n'a qu'une adresse IP sur le réseau local, avec une réservation DHCP sur le routeur.
+
+**« Délai dépassé », même sur le réseau local : regardez d'abord le diagnostic.** Dans le panneau, ouvrez *Tableau de bord › Connexion des joueurs*. En console, tapez `sudo mcie-diagnostic-gtarp`. Le diagnostic indique si le port 30120 est réellement à l'écoute en TCP et en UDP. S'il est fermé alors que le service tourne, txAdmin est lancé mais pas le serveur FiveM : terminez l'assistant txAdmin ou cliquez sur « Start Server » dans txAdmin. Une clé de licence refusée est aussi signalée.
 
 **« Délai dépassé » en se connectant en ligne.** Dans presque tous les cas, le problème vient du réseau, pas du serveur :
 

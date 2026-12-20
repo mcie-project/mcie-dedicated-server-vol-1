@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PRODUCT = "MCIE Dedicated Server Volume 1"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 HERE = Path(__file__).resolve().parent
 CONF_PATH = Path(os.environ.get("MCIE_DS_CONF", "/etc/mcie-ds/portail.json"))
 INSTALL_CONF = Path(os.environ.get("MCIE_DS_INSTALL", "/etc/mcie-ds/install.conf"))

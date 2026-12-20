@@ -86,10 +86,10 @@ Valeurs pour **20 joueurs par serveur** : ARK sur The Island, 7 Days to Die sur 
 
 ## 3. Créer la clé USB
 
-1. Récupérez `mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso`. Il se trouve dans les **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-dedicated-server-vol-1-1.0.3-debian13-amd64.iso`. Il se trouve dans les **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez l'ISO sur une clé USB d'au moins 2 Go. **Le contenu de la clé est effacé.**
    - Sous Windows : **Rufus**, en mode **DD** quand il le demande. balenaEtcher et Ventoy conviennent aussi.
-   - Sous Linux : `sudo dd if=mcie-dedicated-server-vol-1-1.0.2-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-dedicated-server-vol-1-1.0.3-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez la machine sur la clé : touche F12, F11, F8 ou Échap selon la carte mère. L'ISO démarre en mode BIOS comme en UEFI.
 
 ## 4. Installation pas à pas
@@ -174,9 +174,9 @@ sudo sh install.sh --panels-only
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-dedicated-server-vol-1-1.0.2-debian13.zip`) :
+**Sur une Debian 13 existante** (fichier `telechargements/mcie-dedicated-server-vol-1-1.0.3-debian13.zip`) :
 ```bash
-unzip mcie-dedicated-server-vol-1-1.0.2-debian13.zip && cd mcie-dedicated-server-vol-1-1.0.2
+unzip mcie-dedicated-server-vol-1-1.0.3-debian13.zip && cd mcie-dedicated-server-vol-1-1.0.3
 sudo sh install.sh                                   # questions : serveurs, puis mot de passe
 sudo sh install.sh --servers ark,7d2d,gtarp --yes --start   # les trois, 20 joueurs chacun
 ```
@@ -215,7 +215,7 @@ Pour changer le mot de passe du panneau d'un serveur, suivez la commande indiqu�
 |---|---|
 | Un serveur s'arrête tout seul ou le système ralentit | La mémoire est pleine. Regardez le portail : arrêtez un serveur, baissez le nombre de joueurs ou ajoutez de la RAM. Le calculateur indique ce qu'il faut. |
 | Un serveur n'apparaît pas dans la liste du jeu | Vérifiez la redirection de ses ports (section 7) et attendez quelques minutes. ARK met de 2 à 5 minutes à démarrer. |
-| Le nom ou le nombre de joueurs n'est pas celui du panneau | Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un réglage enregistré pendant que le serveur tourne est appliqué au prochain démarrage. Depuis la version 1.0.2, il est toujours réappliqué : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de commande, et le titre de la liste FiveM suit le nom du serveur. |
+| Le nom ou le nombre de joueurs n'est pas celui du panneau | Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un réglage enregistré pendant que le serveur tourne est appliqué au prochain démarrage. Depuis la version 1.0.3, il est toujours réappliqué : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de commande, et le titre de la liste FiveM suit le nom du serveur. |
 | ARK apparaît deux fois dans la liste LAN | Mettez à jour en 1.0.2, puis redémarrez ARK : l'adresse d'écoute est maintenant fixée. |
 | L'installation d'un serveur a échoué | Les autres serveurs sont installés quand même. Consultez `/var/log/mcie-ds-install.log`, puis relancez `sudo sh /opt/mcie-ds-installer/install.sh --servers <nom>`. |
 | Portail injoignable | `sudo systemctl status mcie-ds-portail`. Vérifiez que vous êtes sur le réseau local et que vous utilisez le port 6090. |
@@ -227,6 +227,8 @@ Pour changer le mot de passe du panneau d'un serveur, suivez la commande indiqu�
 ARK: Survival Evolved est une marque de Studio Wildcard. 7 Days to Die est une marque de The Fun Pimps. GTA V est une marque de Rockstar Games et FiveM appartient à Cfx.re. Ce projet communautaire n'est ni affilié à ces sociétés ni approuvé par elles. Les serveurs sont téléchargés depuis leurs sources officielles (SteamCMD et Cfx.re).
 
 ## 12. « Délai dépassé » en se connectant en ligne
+
+**Commencez par le diagnostic du jeu concerné.** Chaque panneau a une zone *Tableau de bord › Connexion des joueurs*. En console, tapez `sudo mcie-diagnostic-ark`, `sudo mcie-diagnostic-7d2d` ou `sudo mcie-diagnostic-gtarp`. Le diagnostic montre si les ports du jeu sont réellement à l'écoute et relève les erreurs connues (Steam, Epic, clé FiveM, serveur FiveM non lancé dans txAdmin). Si le port est fermé, ou si une erreur est signalée, le problème est sur le serveur : les redirections de la box n'y changeront rien. Depuis la version 1.0.3, chaque serveur attend le réseau avant de démarrer, ce qui corrige la cause la plus fréquente après un redémarrage de la machine.
 
 Le portail (port 6090) a une zone **Diagnostic réseau**. Elle indique l'adresse locale du serveur, son adresse publique, et si les ports de chaque jeu sont **à l'écoute**. Si les ports sont à l'écoute mais que la connexion échoue, le serveur fonctionne : le blocage vient du réseau.
 

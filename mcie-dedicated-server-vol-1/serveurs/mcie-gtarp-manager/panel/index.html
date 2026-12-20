@@ -406,6 +406,7 @@ function dashboardHtml(){
   <div class="group"><h2>txAdmin et maintenance</h2>
     <div class="row"><div><div class="lbl">txAdmin</div><div class="help">Joueurs connectés, console, bannissements, annonces, redémarrages planifiés.</div></div><div class="ctrl"><a id="txLink" target="_blank" rel="noopener">Ouvrir txAdmin</a></div></div>
     <div class="row"><div><div class="lbl">Mettre à jour FXServer</div><div class="help" id="dBuild">Version recommandée par Cfx.re, serveur arrêté. L'ancienne version est gardée.</div></div><div class="ctrl"><button onclick="srv('update')">⬇ Mettre à jour</button></div></div>
+    <div class="row"><div><div class="lbl">Connexion des joueurs</div><div class="help" id="dNet">…</div></div><div></div></div>
     <div class="row"><div><div class="lbl">Dossiers</div><div class="help mono" id="dPaths"></div></div><div></div></div></div>`:''}
   <div class="group"><h2>Calculateur de mémoire (RAM)</h2>
     <div class="calc">
@@ -431,6 +432,13 @@ document.addEventListener('input',e=>{if(['cPlayers','cExtra'].includes(e.target
 document.addEventListener('change',e=>{if(e.target.id==='cHeavy')updateCalc();});
 
 const STATES={active:['En marche','ok'],activating:['Démarrage…','warn'],deactivating:['Arrêt…','warn'],inactive:['Arrêté','bad'],failed:['En échec','bad'],unknown:['Inconnu','warn']};
+function netHtml(n){
+  if(!n) return '';
+  const pills=(n.ports||[]).map(p=>{const c=p.ouvert===null?'var(--warn)':p.ouvert?'var(--ok)':'var(--bad)';return `<span style="display:inline-block;margin:2px 6px 2px 0;padding:1px 8px;border-radius:10px;border:1px solid ${c};color:${c}">${p.port}/${p.proto} ${p.ouvert===null?'inconnu':p.ouvert?'à l\'écoute':'fermé'}</span>`;}).join('');
+  const pb=(n.problemes||[]).map(m=>`<div style="color:var(--warn)">⚠ ${esc(m)}</div>`).join('');
+  const ok=n.pret?`<div style="color:var(--ok)">✔ Le serveur accepte les connexions sur ${esc(n.ipLocale||'?')}. Si « délai dépassé » persiste en ligne, le blocage vient des redirections de ports de la box ou du routeur (voir le guide).</div>`:'';
+  return `Adresse locale : <b>${esc(n.ipLocale||'?')}</b><br>${pills}${ok}${pb}`;
+}
 async function refreshStatus(){
   if(!online)return;
   try{status=await api('/api/status');const [l,c]=STATES[status.state]||[status.state,'warn'];
@@ -446,6 +454,7 @@ async function refreshStatus(){
       const tx=`http://${location.hostname}:${status.txadminPort}`;$('#txLink').href=tx;$('#txLink').textContent=tx;
       $('#dBuild').textContent=`FXServer installé : ${status.build||'?'} — mise à jour vers la version recommandée par Cfx.re (serveur arrêté, ancienne version gardée).`;
       $('#dPaths').innerHTML=`FXServer : ${esc(status.fxDir)}<br>txAdmin : ${esc(status.txData)}<br>server.cfg : ${esc(status.cfgPath||'(après l\'assistant txAdmin)')}`;
+      if($('#dNet')) $('#dNet').innerHTML=netHtml(status.net);
       updateCalc();}
   }catch(e){$('#srvPill').textContent='Panneau injoignable';$('#srvPill').className='pill bad';}
 }

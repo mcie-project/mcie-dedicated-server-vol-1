@@ -15,4 +15,4 @@
 
 **Image d'aperçu (Social preview)** : dans **Settings → General → Social preview → Edit**, envoyez `artwork/banner-1600x420.png`. Elle s'affiche quand le lien est partagé.
 
-**Release** : titre `MCIE Dedicated Server Volume 1 1.0.2 — ISO Debian 13`, tag `v1.0.2`, description = contenu de `RELEASE-v1.0.2.md`. Voir `PUBLIER.md`.
+**Release** : titre `MCIE Dedicated Server Volume 1 1.0.3 — ISO Debian 13`, tag `v1.0.3`, description = contenu de `RELEASE-v1.0.3.md`. Voir `PUBLIER.md`.

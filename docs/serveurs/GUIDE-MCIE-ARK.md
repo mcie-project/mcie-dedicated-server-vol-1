@@ -96,10 +96,10 @@ Pour réunir PC, Xbox et PS5, il faut le remaster **ARK: Survival Ascended** (le
 
 ## 4. Créer la clé USB
 
-1. Récupérez `mcie-ark-server-manager-1.0.6-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-ark-server-manager-1.0.7-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez-le sur une clé USB de 2 Go ou plus. **Le contenu de la clé sera effacé.**
    - Sous Windows : [Rufus](https://rufus.ie), en mode **DD** si Rufus le demande, ou balenaEtcher.
-   - Sous Linux : `sudo dd if=mcie-ark-server-manager-1.0.6-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-ark-server-manager-1.0.7-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez le serveur sur la clé (touche F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 
 ---
@@ -181,9 +181,9 @@ Pour rejoindre le serveur depuis le jeu : *Rejoindre ARK* → filtre *Non offici
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-ark-server-manager-1.0.6-debian13.zip` du dépôt ou de la Release) :
+**Sur une Debian 13 existante** (fichier `telechargements/mcie-ark-server-manager-1.0.7-debian13.zip` du dépôt ou de la Release) :
 ```bash
-unzip mcie-ark-server-manager-1.0.6-debian13.zip && cd mcie-ark-server-manager-1.0.6
+unzip mcie-ark-server-manager-1.0.7-debian13.zip && cd mcie-ark-server-manager-1.0.7
 sudo sh install.sh --with-ark --players 30 --map TheIsland --start
 ```
 Relancer `sudo sh install.sh` plus tard **met à jour** le panneau. La configuration, les mots de passe et les sauvegardes sont conservés.
@@ -232,6 +232,8 @@ sudo -u ark MCIE_ARK_CONF=/etc/mcie-ark/panel.json MCIE_ARK_DATA=/var/lib/mcie-a
 **Le nom ou le nombre de joueurs n'est pas celui du panneau.** Utilisez **« Enregistrer et redémarrer »**. Si vous cliquez seulement sur « Enregistrer » pendant que le serveur tourne, les réglages sont appliqués au **prochain démarrage**. Depuis la version de décembre 2026, le panneau les réapplique automatiquement juste avant chaque démarrage, et passe le nom (SessionName) et le nombre de joueurs (MaxPlayers) sur la ligne de commande, car ARK réécrit ses fichiers en s'arrêtant.
 
 **Le serveur apparaît deux fois dans la liste LAN.** Le panneau fixe maintenant l'adresse d'écoute (MultiHome) sur l'adresse principale de la machine. Mettez à jour, puis redémarrez le serveur. Une seule entrée doit rester.
+
+**« Délai dépassé », même sur le réseau local : regardez d'abord le diagnostic.** Dans le panneau, ouvrez *Tableau de bord › Connexion des joueurs*. En console, tapez `sudo mcie-diagnostic-ark`. Le diagnostic indique si les ports 7777, 7778 et 27015/UDP sont réellement à l'écoute et relève les erreurs du journal (Steam, port occupé). Ports fermés alors que le serveur est en marche : ARK charge encore la carte (5 à 15 minutes). Erreur Steam : redémarrez le serveur. Depuis la version 1.0.7, il attend le réseau et répare steamclient.so avant chaque démarrage.
 
 **« Délai dépassé » en se connectant en ligne.** Dans presque tous les cas, le problème vient du réseau, pas du serveur :
 
