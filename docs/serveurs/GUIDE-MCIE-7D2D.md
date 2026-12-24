@@ -2,6 +2,7 @@
 
 Ce guide explique comment monter un serveur dédié **7 Days to Die** sous **Debian 13**. Le serveur se pilote ensuite depuis un navigateur.
 
+![MCIE 7D2D Manager](../artwork/wallpaper-1920x1080.png)
 
 ---
 
@@ -91,10 +92,10 @@ Si une seule condition manque, les joueurs PC entrent quand même, mais **les co
 
 ## 4. Créer la clé USB
 
-1. Récupérez `mcie-7d2d-manager-1.0.7-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-7d2d-manager-2.0.0-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez-le sur une clé USB de 2 Go ou plus. **Le contenu de la clé sera effacé.**
    - Sous Windows : [Rufus](https://rufus.ie) (mode **DD** si demandé) ou balenaEtcher.
-   - Sous Linux : `sudo dd if=mcie-7d2d-manager-1.0.7-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-7d2d-manager-2.0.0-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 
 ## 5. Installation pas à pas
@@ -172,9 +173,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-7d2d-manager-1.0.7-debian13.zip` du dépôt ou de la Release) :
+**Sur une Debian 13 existante** (fichier `mcie-7d2d-manager-2.0.0-debian13.zip` de la Release) :
 ```bash
-unzip mcie-7d2d-manager-1.0.7-debian13.zip && cd mcie-7d2d-manager-1.0.7
+unzip mcie-7d2d-manager-2.0.0-debian13.zip && cd mcie-7d2d-manager-2.0.0
 sudo sh install.sh --with-game --players 8 --world RWG:8192 --crossplay --start
 ```
 Relancer `sudo sh install.sh` plus tard **met à jour** le panneau. La configuration, les mots de passe et les sauvegardes sont conservés.
@@ -186,7 +187,7 @@ bash iso/construire-iso.sh debian-13.X.0-amd64-netinst.iso   # ou sans argument 
 ```
 L'ISO est créée dans `dist/`, avec son `.sha256` et un journal. GitHub la construit aussi à chaque étiquette `v*` et la joint à la Release.
 
-**Publier sur GitHub** : comme pour MCIE Mail et MCIE Server, avec `publier/publier-github.bat` (Windows) ou `publier/publier-github.sh` (Linux). Voir `PUBLIER.md`.
+**Publier sur GitHub** : comme pour MCIE Mail et MCIE Server, avec `publier/publier-github.bat` (Windows) ou `publier/publier-github.sh` (Linux). Mode d'emploi : `publier/LISEZ-MOI.md`.
 
 ## 10. Emplacements et commandes utiles
 
@@ -219,13 +220,19 @@ sudo -u sdtd MCIE_7D2D_CONF=/etc/mcie-7d2d/panel.json MCIE_7D2D_DATA=/var/lib/mc
 | La console répond « Connexion impossible » | Le serveur est arrêté ou encore en démarrage, ou `TelnetEnabled` est désactivé. |
 | Premier démarrage très long | La génération d'un monde aléatoire peut prendre 5 à 20 minutes. Suivez-la dans l'onglet Journaux. |
 
+### Réglages, personnages, réseau local et clavier (version 2.0.0)
+
+- **Un nouveau personnage à chaque partie ?** Depuis la 2.0.0, le monde est enregistré et le serveur arrêté proprement avant chaque arrêt (telnet `saveworld` puis `shutdown`). La console telnet doit rester activée (onglet Administration). « Profils de joueur fixes » est activé. **Ne changez pas** le nom de la partie, le monde, la graine ni la taille : c'est une nouvelle partie, donc un nouveau personnage. Copies de sécurité des personnages : `/var/lib/mcie-7d2d/sauvegardes-personnages`.
+- **Réglages perdus ?** Enregistrez dans le panneau : `serverconfig.xml` est vérifié et recopié avant chaque démarrage (une copie abîmée est remplacée par la dernière sauvegarde valide).
+- **Réseau local :** dans le jeu, *Rejoindre une partie › LAN*, ou *Se connecter à l'IP* avec l'adresse et le port affichés dans le tableau de bord (ligne « Réseau local (LAN) »).
+- **Clavier en QWERTY après un redémarrage ?** Le service `mcie-clavier` réapplique la disposition choisie à chaque démarrage. Pour la changer : `sudo dpkg-reconfigure keyboard-configuration` puis `sudo systemctl restart mcie-clavier`. Les touches **dans le jeu** sont enregistrées sur le PC de chaque joueur, pas sur le serveur.
+- **Message Steam au démarrage** (`SteamAPI_Init() failed`, `steamclient.so`) : corrigé automatiquement avant chaque démarrage (fichier `steam_appid.txt` et lien `~/.steam/sdk64/steamclient.so`). S'il revient, lancez « Mettre à jour 7 Days to Die » dans le tableau de bord.
+
 ## 12. Le serveur n'apparaît pas, apparaît en double ou « délai dépassé » en ligne
 
 **Le nom ou le nombre de joueurs n'est pas celui du panneau.** Utilisez **« Enregistrer et redémarrer »**. Si vous cliquez seulement sur « Enregistrer » pendant que le serveur tourne, les réglages sont appliqués au **prochain démarrage**. Depuis la version de décembre 2026, le panneau les réapplique automatiquement juste avant chaque démarrage : il vérifie serverconfig.xml et le recopie dans le dossier du serveur.
 
 **Le serveur apparaît deux fois dans la liste LAN.** Vérifiez que la machine n'a qu'une adresse IP sur le réseau local, avec une réservation DHCP sur le routeur.
-
-**« Délai dépassé », même sur le réseau local : regardez d'abord le diagnostic.** Dans le panneau, ouvrez *Tableau de bord › Connexion des joueurs*. En console, tapez `sudo mcie-diagnostic-7d2d`. Le diagnostic indique si le port 26900 est réellement à l'écoute en TCP et en UDP et relève les erreurs du journal (Steam, Epic Online Services, port occupé). Port fermé alors que le serveur est en marche : le monde est encore en chargement, attendez la fin. Erreur Steam ou EOS : redémarrez le serveur. Depuis la version 1.0.7, il attend le réseau et répare steamclient.so avant chaque démarrage.
 
 **« Délai dépassé » en se connectant en ligne.** Dans presque tous les cas, le problème vient du réseau, pas du serveur :
 

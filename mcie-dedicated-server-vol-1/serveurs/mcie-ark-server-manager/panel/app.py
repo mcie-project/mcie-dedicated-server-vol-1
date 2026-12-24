@@ -30,7 +30,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "1.0.7"
+VERSION = "2.0.0"
 PRODUCT = "MCIE ARK Server Manager"
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("MCIE_ARK_DATA", "/var/lib/mcie-ark"))
@@ -199,7 +199,6 @@ def load_launch():
     return json.loads(json.dumps(DEFAULT_LAUNCH))
 
 
-# ---------------------------------------------------------------- réseau : diagnostic « délai dépassé »
 def local_ip():
     """Adresse IPv4 principale de la machine (aucun paquet n'est envoyé)."""
     try:
@@ -210,138 +209,23 @@ def local_ip():
         return ""
 
 
-def has_default_route():
+def lan_info():
+    """Adresse à utiliser sur le réseau local et ports du jeu (affichés dans le panneau et lus
+    par le portail MCIE Dedicated Server Volume 1 via ports.json)."""
+    L = load_launch().get("launch") or {}
+    info = {"ip": local_ip(), "ports": [
+        {"proto": "udp", "port": int(L.get("port", 7777)), "role": "jeu"},
+        {"proto": "udp", "port": int(L.get("port", 7777)) + 1, "role": "jeu (+1)"},
+        {"proto": "udp", "port": int(L.get("queryPort", 27015)), "role": "requêtes Steam (liste LAN)"},
+    ]}
     try:
-        with open("/proc/net/route") as f:
-            return any(len(l.split()) > 2 and l.split()[1] == "00000000" for l in f.read().splitlines()[1:])
+        DATA.mkdir(parents=True, exist_ok=True)
+        p = DATA / "ports.json"
+        p.write_text(json.dumps(info, ensure_ascii=False), "utf-8")
+        p.chmod(0o644)
     except OSError:
-        return True
-
-
-def wait_network(max_wait=120, host="api.steampowered.com"):
-    """Au démarrage de la machine, attend l'adresse IP, la passerelle et le DNS.
-    Sans cela, le jeu démarre avant le réseau : sa connexion aux services en ligne
-    (Steam, Epic, Cfx.re) échoue et les joueurs obtiennent « délai dépassé »."""
-    end = time.time() + max_wait
-    while time.time() < end:
-        ip = local_ip()
-        if ip and not ip.startswith("127.") and has_default_route():
-            try:
-                socket.getaddrinfo(host, 443)
-                return True
-            except OSError:
-                pass
-        time.sleep(2)
-    print(f"Réseau non prêt après {max_wait} s : démarrage quand même.", flush=True)
-    return False
-
-
-def listening_ports():
-    """Ports TCP/UDP à l'écoute sur la machine : {("tcp", 26900), ("udp", 26900), …}."""
-    res = set()
-    try:
-        out = subprocess.run(["ss", "-H", "-lntu"], capture_output=True, text=True, timeout=5).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    for line in out.splitlines():
-        f = line.split()
-        if len(f) >= 5:
-            try:
-                res.add((f[0].lower(), int(f[4].rsplit(":", 1)[1])))
-            except (ValueError, IndexError):
-                pass
-    return res
-
-
-def ensure_steamclient(fallback=(), targets=()):
-    """Les serveurs Steam sous Linux cherchent steamclient.so dans ~/.steam/sdk64 (et sdk32).
-    S'il manque : « SteamAPI_Init() failed », le serveur tourne mais n'accepte pas les
-    joueurs Steam, qui restent bloqués jusqu'au « délai dépassé »."""
-    home = Path(os.environ.get("HOME") or Path.home())
-    done = []
-    for arch, sdk in (("linux64", "sdk64"), ("linux32", "sdk32")):
-        sdk_dir = home / ".steam" / sdk
-        src = None
-        for base in (home / ".local/share/Steam/steamcmd", home / ".steam/steamcmd", home / ".local/share/Steam",
-                     home / ".steam/steam", home / "Steam", home / "steamcmd"):
-            cand = base / arch / "steamclient.so"
-            if cand.is_file() and cand.resolve().parent != sdk_dir.resolve():
-                src = cand
-                break
-        if src is None and arch == "linux64":
-            src = next((Path(c) for c in fallback if Path(c).is_file()), None)
-        if src is None:
-            continue
-        dst = sdk_dir / "steamclient.so"
-        try:
-            # ~/.steam/sdk64 peut être un lien vers le dossier de SteamCMD : on n'y touche pas s'il est valide
-            if sdk_dir.is_symlink() and dst.is_file():
-                pass
-            elif not dst.is_file() or dst.stat().st_size != src.stat().st_size:
-                sdk_dir.mkdir(parents=True, exist_ok=True)
-                if dst.is_symlink() or dst.exists():
-                    dst.unlink()
-                shutil.copy2(src, dst)
-                done.append(str(dst))
-            if arch == "linux64":
-                for t in map(Path, targets):
-                    if t.parent.is_dir() and not t.exists():
-                        shutil.copy2(src, t)
-                        done.append(str(t))
-        except OSError as e:
-            print(f"steamclient.so : copie impossible vers {dst} ({e})", flush=True)
-    return done
-
-
-def steamclient_ok():
-    home = Path(os.environ.get("HOME") or Path.home())
-    return (home / ".steam" / "sdk64" / "steamclient.so").is_file()
-
-
-def net_status(expected, log_text, problems_re, starting_msg):
-    """Diagnostic affiché dans le tableau de bord : ports réellement à l'écoute et erreurs du journal."""
-    lst = listening_ports()
-    running = is_running()
-    ports = [{"proto": pr.upper(), "port": po, "ouvert": None if lst is None else (pr, po) in lst} for pr, po in expected]
-    problems = []
-    for rx, msg in problems_re:
-        if re.search(rx, log_text or "", re.I | re.M) and msg not in problems:
-            problems.append(msg)
-    if not running:
-        problems.insert(0, "Le serveur est arrêté : démarrez-le, sinon les joueurs obtiennent « délai dépassé ».")
-    elif lst is not None and not all(p["ouvert"] for p in ports):
-        problems.insert(0, starting_msg)
-    return {"ipLocale": local_ip(), "ports": ports, "problemes": problems, "enMarche": running,
-            "pret": running and lst is not None and all(p["ouvert"] for p in ports) and not problems}
-
-
-PROBLEMS_ARK = [
-    (r"SteamAPI_Init\(\) failed|\[S_API FAIL\]|steamclient\.so.*(not found|cannot open)",
-     "Steam ne s'est pas initialisé (steamclient.so introuvable) : les joueurs ne peuvent pas entrer. "
-     "Redémarrez le serveur : le panneau répare ce fichier avant chaque démarrage."),
-    (r"Address already in use|could not bind|failed to bind",
-     "Un port du jeu est déjà utilisé par un autre programme (deux serveurs sur le même port ?)."),
-    (r"Too many open files",
-     "Limite de fichiers ouverts atteinte : relancez « sudo sh install.sh » pour réinstaller le service."),
-]
-
-
-def game_ports():
-    l = load_launch().get("launch", {})
-    try:
-        port, query = int(l.get("port", 7777)), int(l.get("queryPort", 27015))
-    except (TypeError, ValueError):
-        port, query = 7777, 27015
-    return [("udp", port), ("udp", port + 1), ("udp", query)]
-
-
-def net_diag():
-    _, journal = run(["journalctl", "-u", CONF["service"], "-n", "600", "--no-pager", "-o", "cat"], 15)
-    # seules les lignes depuis le dernier démarrage comptent
-    m = list(re.finditer(r"(?m)^.*(Started|Démarr).*$", journal))
-    return net_status(game_ports(), journal[m[-1].start():] if m else journal, PROBLEMS_ARK,
-                      "ARK charge la carte (5 à 15 minutes au démarrage) : les ports du jeu s'ouvrent à la fin. "
-                      "Une connexion avant donne « délai dépassé ».")
+        pass
+    return info
 
 
 def effective_args(args):
@@ -350,8 +234,6 @@ def effective_args(args):
     ARK réécrit GameUserSettings.ini à chaque arrêt et peut ignorer certaines valeurs du
     fichier : le nom (SessionName) et le nombre de joueurs (MaxPlayers) sont donc aussi
     passés sur la ligne de commande, qui est prioritaire (comme le fait arkmanager).
-    L'adresse d'écoute (MultiHome) est fixée sur l'adresse principale de la machine pour
-    éviter que le serveur apparaisse en double dans la liste LAN.
     """
     args = list(args)
     gus = read_text(cfg_dir() / FILES["gus"])
@@ -363,12 +245,11 @@ def effective_args(args):
         keep.append("SessionName=" + name)
     if mp.isdigit() and int(mp) > 0:
         keep.append("MaxPlayers=" + mp)
-    if not any(re.match(r"(?i)MultiHome=", x) for x in keep):
-        ip = local_ip()
-        if ip and not ip.startswith("127."):
-            keep.insert(1 if keep[:1] == ["listen"] else 0, "MultiHome=" + ip)
-            if not any(a.upper().startswith("-MULTIHOME=") for a in args):
-                args.append("-MULTIHOME=" + ip)
+    # Adresse d'écoute : uniquement si elle est choisie dans l'onglet Lancement (MultiHome).
+    # La fixer automatiquement empêchait le serveur d'apparaître dans l'onglet « réseau local » du jeu.
+    mh = next((x.split("=", 1)[1] for x in keep if re.match(r"(?i)MultiHome=", x)), "")
+    if mh and not any(a.upper().startswith("-MULTIHOME=") for a in args):
+        args.append("-MULTIHOME=" + mh)
     args[0] = "?".join([parts[0]] + keep)
     return args
 
@@ -415,7 +296,8 @@ def rcon(command, timeout=6):
     if not launch.get("rcon", True):
         raise RuntimeError("RCON désactivé dans l'onglet Lancement")
     port = int(launch.get("rconPort", 27020))
-    pw = ini_get(read_text(cfg_dir() / FILES["gus"]), "ServerAdminPassword")
+    pw = ini_get(read_text(cfg_dir() / FILES["gus"]), "ServerAdminPassword") or \
+        ini_get(ref_or_live(FILES["gus"]), "ServerAdminPassword")
     if not pw:
         raise RuntimeError("Aucun mot de passe admin (ServerAdminPassword) défini")
     with socket.create_connection(("127.0.0.1", port), timeout=timeout) as s:
@@ -480,38 +362,142 @@ def graceful_stop():
 
 
 PENDING = DATA / "en-attente"
+REF = DATA / "config"  # copie de référence : ce que le panneau a enregistré en dernier
+
+
+def ref_or_live(name):
+    """Contenu de référence d'un fichier (copie du panneau), sinon celui du serveur."""
+    r = REF / name
+    return read_text(r) if r.is_file() else read_text(cfg_dir() / name)
 
 
 def write_configs(gus, game, pending=False):
-    """Écrit la configuration. Si le serveur tourne (pending=True), une copie est gardée :
-    ARK réécrit ses fichiers en s'arrêtant, la copie est réappliquée juste avant le
-    prochain démarrage (prepare_start)."""
+    """Écrit la configuration dans le dossier du serveur ET dans la copie de référence du panneau.
+
+    ARK réécrit GameUserSettings.ini et Game.ini avec ses propres valeurs quand il s'arrête :
+    sans copie de référence, un réglage enregistré pouvait donc revenir à sa valeur par défaut au
+    redémarrage. La copie de référence est réappliquée avant CHAQUE démarrage (prepare_start)."""
     cfg_dir().mkdir(parents=True, exist_ok=True)
+    REF.mkdir(parents=True, exist_ok=True)
     backup = backup_configs()
-    (cfg_dir() / FILES["gus"]).write_text(gus, "utf-8")
-    (cfg_dir() / FILES["game"]).write_text(game, "utf-8")
-    if pending:
-        PENDING.mkdir(parents=True, exist_ok=True)
-        (PENDING / FILES["gus"]).write_text(gus, "utf-8")
-        (PENDING / FILES["game"]).write_text(game, "utf-8")
-    else:
-        shutil.rmtree(PENDING, ignore_errors=True)
+    for name, text in ((FILES["gus"], gus), (FILES["game"], game)):
+        text = text.replace("\r\n", "\n")
+        (REF / name).write_text(text, "utf-8")
+        (cfg_dir() / name).write_text(text, "utf-8")
+    shutil.rmtree(PENDING, ignore_errors=True)  # remplacé par la copie de référence
     return backup
 
 
+def ensure_steam(appid, appid_dir, extra_dirs=()):
+    """Corrige les messages Steam au démarrage (« [S_API FAIL] SteamAPI_Init() failed »,
+    « steamclient.so: cannot open shared object file », « no appID found ») : sans eux, le serveur
+    ne s'authentifie pas auprès de Steam (liste des serveurs, LAN, identité des joueurs).
+    - steam_appid.txt à côté de l'exécutable ;
+    - ~/.steam/sdk64 et ~/.steam/sdk32 -> steamclient.so de SteamCMD (ou celui livré avec le jeu)."""
+    done = []
+    try:
+        f = Path(appid_dir) / "steam_appid.txt"
+        if Path(appid_dir).is_dir() and (not f.is_file() or f.read_text().strip() != str(appid)):
+            f.write_text(f"{appid}\n")
+            done.append("steam_appid.txt")
+    except OSError:
+        pass
+    home = Path(os.environ.get("HOME") or Path.home())
+    roots = [home / ".local/share/Steam/steamcmd", home / ".steam/steamcmd", home / ".steam/steam",
+             home / "Steam", home / ".local/share/Steam", Path("/usr/lib/games/steam")] + [Path(d) for d in extra_dirs]
+    for arch, sub in (("sdk64", "linux64"), ("sdk32", "linux32")):
+        dst = home / ".steam" / arch / "steamclient.so"
+        if dst.is_file():
+            continue
+        src = next((r / sub / "steamclient.so" for r in roots if (r / sub / "steamclient.so").is_file()), None)
+        if src is None and arch == "sdk64":
+            src = next((Path(d) / "steamclient.so" for d in extra_dirs if (Path(d) / "steamclient.so").is_file()), None)
+        if src is None:
+            continue
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.is_symlink():
+                dst.unlink()
+            dst.symlink_to(src)
+            done.append(f"~/.steam/{arch}/steamclient.so")
+        except OSError:
+            pass
+    return done
+
+
+def saves_dir():
+    alt = (load_launch().get("launch") or {}).get("altSaveDir", "").strip()
+    base = ark_dir() / "ShooterGame" / "Saved"
+    return base / (alt if alt else "SavedArks")
+
+
+def snapshot_saves(keep=5):
+    """Copie de sécurité des sauvegardes du monde et des personnages (.ark, .arkprofile,
+    .arktribe) avant chaque démarrage : un arrêt brutal ne peut plus faire perdre les personnages."""
+    src = saves_dir()
+    if not src.is_dir() or not any(src.iterdir()):
+        return None
+    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    root = DATA / "sauvegardes-monde"
+    dest = root / ts
+    try:
+        shutil.copytree(src, dest, ignore=shutil.ignore_patterns("*.tmp", "*Backup*", "*.bak"))
+    except OSError:
+        shutil.rmtree(dest, ignore_errors=True)
+        return None
+    for old in sorted(p for p in root.iterdir() if p.is_dir())[:-keep]:
+        shutil.rmtree(old, ignore_errors=True)
+    return ts
+
+
+def before_stop():
+    """Lancé par systemd AVANT l'arrêt du serveur (ExecStop), quel que soit le moyen utilisé
+    (panneau, portail, extinction de la machine) : enregistre le monde et les personnages."""
+    try:
+        out = rcon("saveworld", timeout=15)
+        time.sleep(8)
+        return "Monde enregistré" + (f" ({out})" if out else "")
+    except Exception as e:  # serveur déjà arrêté, RCON désactivé…
+        return f"Enregistrement par RCON impossible : {e}"
+
+
 def prepare_start():
-    """Lancé par systemd juste avant chaque démarrage (ExecStartPre)."""
-    applied = False
-    wait_network()  # l'adresse MultiHome et la connexion à Steam ont besoin du réseau
-    for f in ensure_steamclient():
-        print(f"steamclient.so installé : {f}", flush=True)
+    """Lancé par systemd juste avant chaque démarrage (ExecStartPre), quel que soit le moyen
+    utilisé (panneau, portail, redémarrage de la machine, commande systemctl).
+    Réapplique la configuration de référence, puis régénère start.sh."""
+    cfg_dir().mkdir(parents=True, exist_ok=True)
+    # ancienne version : réglages « en attente »
     if PENDING.is_dir():
-        cfg_dir().mkdir(parents=True, exist_ok=True)
+        REF.mkdir(parents=True, exist_ok=True)
         for name in FILES.values():
             if (PENDING / name).exists():
-                shutil.copy2(PENDING / name, cfg_dir() / name)
-                applied = True
+                shutil.copy2(PENDING / name, REF / name)
         shutil.rmtree(PENDING, ignore_errors=True)
+    applied = []
+    if REF.is_dir():
+        for name in FILES.values():
+            r = REF / name
+            if r.is_file():
+                live = cfg_dir() / name
+                if read_text(live) != read_text(r):
+                    shutil.copy2(r, live)
+                    applied.append(name)
+    else:
+        # première fois : la configuration actuelle devient la référence
+        REF.mkdir(parents=True, exist_ok=True)
+        for name in FILES.values():
+            if (cfg_dir() / name).is_file():
+                shutil.copy2(cfg_dir() / name, REF / name)
+    try:
+        ensure_steam(346110, ark_dir() / "ShooterGame" / "Binaries" / "Linux",
+                     [ark_dir() / "Engine" / "Binaries" / "ThirdParty" / "SteamCMD" / "Linux"])
+    except Exception:
+        pass
+    try:
+        lan_info()
+        snapshot_saves()
+    except Exception:
+        pass
     write_start_script(load_launch()["args"])
     return applied
 
@@ -605,12 +591,12 @@ class Handler(BaseHTTPRequestHandler):
                     "version": VERSION, "state": service_state(), "installed": exe.exists(),
                     "arkDir": str(ark_dir()), "configDir": str(cfg_dir()),
                     "updating": UPDATE["running"], "service": CONF["service"],
-                    "product": PRODUCT, "system": sysinfo(), "install": install_info(), "net": net_diag(),
+                    "product": PRODUCT, "system": sysinfo(), "install": install_info(), "lan": lan_info(),
                 })
             if path == "/api/config":
                 return self._send(200, {
-                    "gus": read_text(cfg_dir() / FILES["gus"]),
-                    "game": read_text(cfg_dir() / FILES["game"]),
+                    "gus": ref_or_live(FILES["gus"]),
+                    "game": ref_or_live(FILES["game"]),
                     "path": str(cfg_dir()),
                 })
             if path == "/api/launch":
@@ -646,13 +632,14 @@ class Handler(BaseHTTPRequestHandler):
                         was = is_running()
                         graceful_stop()
                         backup = write_configs(gus, game)
+                        prepare_start()
                         rc, out = systemctl("start")
                         if rc != 0:
                             raise RuntimeError("Fichiers enregistrés, mais démarrage impossible : " + out)
                         msg = "Enregistré et serveur " + ("redémarré" if was else "démarré")
                     else:
                         running = is_running()
-                        backup = write_configs(gus, game, pending=running)
+                        backup = write_configs(gus, game)
                         msg = ("Enregistré. Le serveur est en marche : les changements seront appliqués "
                                "au prochain démarrage (bouton Redémarrer)." if running else "Enregistré")
                     write_start_script(load_launch()["args"])
@@ -717,18 +704,6 @@ def ask_password(from_stdin):
     return pw
 
 
-def print_diag(n):
-    print(f"{PRODUCT} {VERSION} — connexion des joueurs")
-    print(f"  Adresse locale : {n['ipLocale'] or '?'}    serveur : {'en marche' if n['enMarche'] else 'arrêté'}")
-    for p in n["ports"]:
-        print(f"  {p['port']}/{p['proto']:<4} {'inconnu' if p['ouvert'] is None else 'à l’écoute' if p['ouvert'] else 'FERMÉ'}")
-    for m in n["problemes"]:
-        print("  ⚠ " + m)
-    if n["pret"]:
-        print("  ✔ Le serveur accepte les connexions. Si « délai dépassé » persiste en ligne : redirections de ports "
-              "de la box / du routeur, NAT loopback ou IP partagée (voir le guide).")
-
-
 def main():
     ap = argparse.ArgumentParser(description=PRODUCT)
     ap.add_argument("--setup", action="store_true", help="configuration initiale")
@@ -738,17 +713,18 @@ def main():
     ap.add_argument("--steamcmd")
     ap.add_argument("--port", type=int)
     ap.add_argument("--user")
+    ap.add_argument("--before-stop", action="store_true",
+                    help="avant chaque arrêt : enregistre le monde (RCON saveworld)")
     ap.add_argument("--prepare-start", action="store_true",
                     help="avant chaque démarrage : réapplique la configuration en attente et régénère start.sh")
-    ap.add_argument("--diagnostic", action="store_true", help="diagnostic de connexion des joueurs (« délai dépassé »)")
     a = ap.parse_args()
 
-    if a.diagnostic:
-        print_diag(net_diag())
+    if a.before_stop:
+        print(before_stop())
         return
     if a.prepare_start:
         applied = prepare_start()
-        print("Configuration en attente appliquée." if applied else "start.sh à jour.")
+        print(("Réglages du panneau réappliqués : " + ", ".join(applied)) if applied else "Réglages à jour.")
         return
 
     if a.setup or a.set_password:

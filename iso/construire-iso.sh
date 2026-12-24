@@ -63,7 +63,7 @@ mkdir -p "$P/iso"
 cp -a "$ROOT/$APP/." "$P/"
 cp -a "$ROOT/artwork" "$ROOT/docs" "$P/"
 cp -a "$ROOT/README.md" "$ROOT/LICENSE" "$P/" 2>/dev/null || true
-cp "$ROOT/iso/mcie/mcie-firstboot.sh" "$ROOT/iso/mcie/mcie-firstboot.service" "$P/iso/"
+cp "$ROOT/iso/mcie/mcie-firstboot.sh" "$ROOT/iso/mcie/mcie-firstboot.service" "$ROOT/iso/mcie/mcie-clavier.sh" "$ROOT/iso/mcie/mcie-clavier.service" "$P/iso/"
 chmod 755 "$P/install.sh" "$P/iso/mcie-firstboot.sh" "$P"/serveurs/*/install.sh
 find "$P" -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
 cp "$ROOT/docs/GUIDE-MCIE-DEDICATED-SERVER-VOL-1.md" "$ISO/GUIDE-MCIE-DEDICATED-SERVER-VOL-1.md"

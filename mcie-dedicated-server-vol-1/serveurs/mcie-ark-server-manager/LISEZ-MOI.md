@@ -1,4 +1,4 @@
-# MCIE ARK Server Manager 1.0.6 — l'application
+# MCIE ARK Server Manager 2.0.0 — l'application
 
 Installation ou mise à jour sur une Debian 13 existante :
 ```

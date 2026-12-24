@@ -15,7 +15,7 @@
 set -euo pipefail
 
 PRODUCT="MCIE GTA RP Manager"
-VERSION="1.0.5"
+VERSION="2.0.0"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR=/opt/mcie-gtarp-manager
 CONF_DIR=/etc/mcie-gtarp
@@ -233,47 +233,13 @@ EOF
 fi
 
 # ---------------------------------------------------------------------------
-say "Réseau et pare-feu (connexion des joueurs)"
-# Adresse fixe : « allow-hotplug » laisse systemd démarrer le jeu avant que la carte réseau
-# soit configurée ; le jeu ne joint alors pas ses services en ligne et les joueurs
-# obtiennent « délai dépassé ». « auto » fait attendre le réseau au démarrage.
-if [[ -f /etc/network/interfaces ]]; then
-  for IFC in $(awk '$1=="iface" && $4=="static"{print $2}' /etc/network/interfaces); do
-    if grep -qE "^allow-hotplug[[:space:]]+$IFC([[:space:]]|$)" /etc/network/interfaces; then
-      cp -a /etc/network/interfaces "/etc/network/interfaces.avant-mcie-$(date +%Y%m%d-%H%M%S)"
-      sed -i -E "s/^allow-hotplug[[:space:]]+$IFC([[:space:]]|$)/auto $IFC\1/" /etc/network/interfaces
-      ok "carte $IFC (adresse fixe) : attendue au démarrage (auto)"
-    fi
-  done
-fi
-systemctl enable -q ifupdown-wait-online.service 2>/dev/null || true
-# Pare-feu : ouvre les ports du jeu s'il y en a un actif (Debian n'en installe pas par défaut)
-if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
-  for P in 30120/tcp 30120/udp; do ufw allow "$P" >/dev/null; done; ok "ports ouverts dans ufw : 30120/tcp 30120/udp"
-elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
-  for P in 30120/tcp 30120/udp; do firewall-cmd -q --permanent --add-port="${P/:/-}"; done; firewall-cmd -q --reload
-  ok "ports ouverts dans firewalld : 30120/tcp 30120/udp"
-elif command -v nft >/dev/null 2>&1 && nft list ruleset 2>/dev/null | grep -qE "hook input.*policy drop"; then
-  warn "Pare-feu nftables actif (politique « drop ») : ouvrez les ports 30120/tcp 30120/udp, sinon « délai dépassé »."
-else
-  ok "aucun pare-feu actif sur cette machine"
-fi
-
-cat > /usr/local/sbin/mcie-diagnostic-gtarp <<EOF
-#!/bin/sh
-# $PRODUCT : diagnostic de connexion des joueurs (« délai dépassé »)
-exec runuser -u $GAME_USER -- env MCIE_GTARP_CONF=$CONF_DIR/panel.json MCIE_GTARP_DATA=$DATA_DIR python3 $APP_DIR/app.py --diagnostic
-EOF
-chmod 755 /usr/local/sbin/mcie-diagnostic-gtarp
-ok "diagnostic : sudo mcie-diagnostic-gtarp"
-# ---------------------------------------------------------------------------
 say "Services systemd"
 SYSTEMCTL=$(command -v systemctl)
 cat > /etc/systemd/system/$SERVICE.service <<EOF
 [Unit]
 Description=Serveur GTA RP FiveM — FXServer + txAdmin ($PRODUCT)
 After=network-online.target mariadb.service
-Wants=network-online.target
+Wants=network-online.target mariadb.service
 
 [Service]
 Type=simple
@@ -283,14 +249,17 @@ WorkingDirectory=$GAME_HOME
 EnvironmentFile=-$CONF_DIR/txadmin.env
 Environment=MCIE_GTARP_CONF=$CONF_DIR/panel.json
 Environment=MCIE_GTARP_DATA=$DATA_DIR
-# avant chaque démarrage : attend le réseau (validation de la clé auprès de Cfx.re)
-ExecStartPre=/usr/bin/python3 $APP_DIR/app.py --prepare-start
+# avant chaque démarrage : réapplique les réglages enregistrés dans le panneau
+ExecStartPre=-/usr/bin/python3 $APP_DIR/app.py --prepare-start
 ExecStart=$FX_DIR/run.sh
+# avant chaque arrêt (panneau, portail, extinction) : déconnecte proprement les joueurs
+# pour que leurs personnages soient enregistrés en base de données
+ExecStop=-/usr/bin/python3 $APP_DIR/app.py --before-stop
 LimitNOFILE=100000
 Restart=on-failure
-TimeoutStartSec=300
 RestartSec=15
-TimeoutStopSec=60
+KillSignal=SIGINT
+TimeoutStopSec=120
 
 [Install]
 WantedBy=multi-user.target
@@ -351,6 +320,4 @@ cat <<EOF
   Port à rediriger sur votre box vers ${IP:-ce serveur} : 30120/TCP et 30120/UDP.
   Ne pas ouvrir sur Internet : $PORT/TCP (panneau), $TXPORT/TCP (txAdmin), 3306 (MariaDB).
 
-  « Délai dépassé » en se connectant ? Diagnostic : panneau › Tableau de bord ›
-  « Connexion des joueurs », ou en console : sudo mcie-diagnostic-gtarp
 EOF

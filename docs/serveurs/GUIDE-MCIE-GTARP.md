@@ -2,6 +2,7 @@
 
 Ce guide explique comment monter un serveur **GTA RP** (roleplay) avec **FiveM** sous **Debian 13**, pour **15 joueurs par défaut**. Le serveur se pilote ensuite depuis un navigateur.
 
+![MCIE GTA RP Manager](../artwork/wallpaper-1920x1080.png)
 
 ---
 
@@ -97,7 +98,7 @@ FiveM exige une **clé de licence de serveur** :
 
 ## 5. Créer la clé USB et installer
 
-1. Récupérez `mcie-gtarp-manager-1.0.5-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
+1. Récupérez `mcie-gtarp-manager-2.0.0-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
 2. Copiez-le sur une clé USB de 2 Go ou plus avec **Rufus** (mode **DD**), balenaEtcher, Ventoy ou `dd`. **Le contenu de la clé sera effacé.**
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 4. Choisissez « Installer MCIE GTA RP Manager (graphique) ». Langue et fuseau horaire sont préréglés en français. Clavier : pendant l'installation, la disposition du clavier est demandée avec **Français (AZERTY)** déjà sélectionné : appuyez sur Entrée pour garder l'AZERTY, ou choisissez la disposition du clavier de votre ordinateur (Belge, Suisse romande, Canadien français, QWERTY…). Ce choix est appliqué au système installé, et l'assistant du premier démarrage le vérifie avant de demander les mots de passe (test et changement possibles). Le nom de machine proposé est `mcie-gtarp`.
@@ -169,9 +170,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 10. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-gtarp-manager-1.0.5-debian13.zip`) :
+**Sur une Debian 13 existante** (fichier `mcie-gtarp-manager-2.0.0-debian13.zip` de la Release) :
 ```bash
-unzip mcie-gtarp-manager-1.0.5-debian13.zip && cd mcie-gtarp-manager-1.0.5
+unzip mcie-gtarp-manager-2.0.0-debian13.zip && cd mcie-gtarp-manager-2.0.0
 sudo sh install.sh --with-server --players 15 --framework esx --start
 # ajoutez --license cfxk_… pour préremplir la clé dans txAdmin
 ```
@@ -182,7 +183,7 @@ Relancer `sudo sh install.sh` plus tard **met à jour** le panneau. La configura
 sudo apt-get install xorriso cpio gzip curl
 bash iso/construire-iso.sh debian-13.X.0-amd64-netinst.iso   # ou sans argument : téléchargement automatique
 ```
-GitHub la construit aussi à chaque étiquette `v*` et la joint à la Release. Pour publier : `publier/publier-github.bat` (Windows) ou `publier/publier-github.sh` (Linux). Voir `PUBLIER.md`.
+GitHub la construit aussi à chaque étiquette `v*` et la joint à la Release. Pour publier : `publier/publier-github.bat` (Windows) ou `publier/publier-github.sh` (Linux). Mode d'emploi : `publier/LISEZ-MOI.md`.
 
 ## 11. Emplacements et commandes utiles
 
@@ -213,13 +214,19 @@ sudo -u fivem MCIE_GTARP_CONF=/etc/mcie-gtarp/panel.json MCIE_GTARP_DATA=/var/li
 | Erreurs de base de données au démarrage | Onglet Base de données : vérifiez les identifiants. Ils doivent correspondre à `mysql_connection_string` dans l'onglet Serveur. |
 | Le serveur rame | Vérifiez la RAM dans le tableau de bord et le calculateur. Retirez les scripts inutiles et préférez un processeur rapide. |
 
+### Réglages, personnages, réseau local et clavier (version 2.0.0)
+
+- **Réglages perdus au redémarrage ?** Depuis la 2.0.0, ce que vous enregistrez dans le panneau est réappliqué dans `server.cfg` avant chaque démarrage. Faites donc vos changements **dans le panneau** : une modification faite ailleurs (éditeur de txAdmin) sur une ligne déjà réglée dans le panneau est remplacée par la valeur du panneau.
+- **Un nouveau personnage à chaque partie ?** Avant chaque arrêt, les joueurs sont déconnectés proprement pour que ESX ou QBCore enregistrent leur personnage dans MariaDB. Arrêtez et redémarrez toujours par le panneau, le portail ou txAdmin (jamais en coupant la machine). Gardez des sauvegardes de la base (onglet Base de données).
+- **Réseau local :** dans FiveM, touche **F8** puis `connect IP_DU_SERVEUR:30120` (l'adresse exacte est affichée dans le tableau de bord, ligne « Réseau local (LAN) »).
+- **Clavier en QWERTY après un redémarrage ?** Le service `mcie-clavier` réapplique la disposition choisie à chaque démarrage. Pour la changer : `sudo dpkg-reconfigure keyboard-configuration` puis `sudo systemctl restart mcie-clavier`. Les touches **dans le jeu** (F1, F2, M…) sont définies par les scripts RP et enregistrées sur le PC de chaque joueur (FiveM › Paramètres › Raccourcis).
+- **Message Steam au démarrage** (`steam_webApiKey`) : `set steam_webApiKey none` est ajouté automatiquement au `server.cfg`. Les personnages restent liés à la licence du joueur (identifiant `license`), pas à Steam.
+
 ## 13. Le serveur n'apparaît pas, apparaît en double ou « délai dépassé » en ligne
 
 **Le nom ou le nombre de joueurs n'est pas celui du panneau.** Utilisez **« Enregistrer et redémarrer »**. Si vous cliquez seulement sur « Enregistrer » pendant que le serveur tourne, les réglages sont appliqués au **prochain démarrage**. Depuis la version de décembre 2026, le panneau les réapplique automatiquement juste avant chaque démarrage : le titre affiché par la liste FiveM (sv_projectName) suit le nom du serveur.
 
 **Le serveur apparaît deux fois dans la liste LAN.** Vérifiez que la machine n'a qu'une adresse IP sur le réseau local, avec une réservation DHCP sur le routeur.
-
-**« Délai dépassé », même sur le réseau local : regardez d'abord le diagnostic.** Dans le panneau, ouvrez *Tableau de bord › Connexion des joueurs*. En console, tapez `sudo mcie-diagnostic-gtarp`. Le diagnostic indique si le port 30120 est réellement à l'écoute en TCP et en UDP. S'il est fermé alors que le service tourne, txAdmin est lancé mais pas le serveur FiveM : terminez l'assistant txAdmin ou cliquez sur « Start Server » dans txAdmin. Une clé de licence refusée est aussi signalée.
 
 **« Délai dépassé » en se connectant en ligne.** Dans presque tous les cas, le problème vient du réseau, pas du serveur :
 

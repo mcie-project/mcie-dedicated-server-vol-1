@@ -47,7 +47,10 @@ Test : tapez « azerty » ci-dessous avec l'option Tester." 19 $W 3 \
     test) TXT=$(whiptail --title "$T" --inputbox "Tapez quelques lettres et chiffres (ex. : azerty 1234) :" 10 $W 3>&1 1>&2 2>&3) || true
           whiptail --title "$T" --msgbox "Vous avez tapé : ${TXT:-(rien)}\n\nSi le texte ne correspond pas aux touches pressées, choisissez « Changer de disposition »." 11 $W ;;
     change) clear; dpkg-reconfigure -f dialog keyboard-configuration </dev/tty1 >/dev/tty1 2>&1 || true
-            kbd_apply ;;
+            kbd_apply
+            # le nouveau choix est gardé pour tous les démarrages suivants
+            systemctl enable -q mcie-clavier.service 2>/dev/null || true
+            (update-initramfs -u >/dev/null 2>&1 &) ;;
     *) break ;;
   esac
 done
@@ -124,7 +127,7 @@ source /etc/network/interfaces.d/*
 auto lo
 iface lo inet loopback
 
-auto $i
+allow-hotplug $i
 iface $i inet static
 	address $ip/$pfx
 	gateway $g

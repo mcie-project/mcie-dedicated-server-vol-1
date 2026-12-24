@@ -1,128 +1,102 @@
 #!/bin/sh
-# publier-github.sh — dépose le dépôt MCIE Dedicated Server Volume 1 dans le profil GitHub mcie-project, AVEC GIT SEULEMENT
-# (même méthode que MCIE Mail et MCIE Server) — https://github.com/mcie-project/mcie-dedicated-server-vol-1
+# publier-github.sh — publie les projets MCIE sur GitHub (compte mcie-project).
+# UN SEUL script pour tous les projets : il publie CHAQUE zip « …-depot-github-final.zip » placé à côté
+# de lui, chacun dans SON dépôt (le dépôt est reconnu d'après le contenu du zip, pas d'après le nom du script) :
+#   MCIE-ARK-Server-Manager-…zip      -> https://github.com/mcie-project/mcie-ark-server-manager
+#   MCIE-7D2D-Manager-…zip            -> https://github.com/mcie-project/mcie-7d2d-manager
+#   MCIE-GTA-RP-Manager-…zip          -> https://github.com/mcie-project/mcie-gtarp-manager
+#   MCIE-Dedicated-Server-Vol-1-…zip  -> https://github.com/mcie-project/mcie-dedicated-server-vol-1
 #
-# Windows : double-cliquez sur publier-github.bat (il lance ce script avec le « Git Bash » installé avec Git).
-# Linux   : sh publier-github.sh MCIE-Dedicated-Server-Vol-1-X.Y.Z-Debian13-depot-github-final.zip
-#
-#   sh publier-github.sh [ZIP]                  envoie le contenu du zip dans un nouveau commit + étiquette vX.Y.Z
-#   sh publier-github.sh [ZIP] --depot c/nom    autre dépôt que mcie-project/mcie-dedicated-server-vol-1
-#   sh publier-github.sh [ZIP] --branche nom    autre branche que main
-#
-# Prérequis : Git (rien d'autre). Le dépôt doit exister sur GitHub : https://github.com/new
-#   (propriétaire mcie-project, nom mcie-dedicated-server-vol-1, Public, SANS README ni licence).
-# Identification : Windows ouvre la connexion GitHub dans le navigateur (Git Credential Manager) ;
-# sous Linux, git demande l'utilisateur et un jeton (« Personal access token ») — le script ne stocke rien.
-# L'étiquette vX.Y.Z lance sur GitHub la construction de l'ISO, puis la Release est créée toute seule
-# avec l'ISO et le dossier telechargements/ (onglet Actions › ISO, 15 à 25 minutes).
+# Windows : double-cliquez sur publier-github.bat.   Linux : sh publier-github.sh [zip…] [--oui]
+# Les anciennes versions restent sur GitHub : chaque version s'ajoute par-dessus l'historique (commits,
+# étiquettes et Releases conservés). Si une publication précédente avait retiré l'historique de la branche
+# main, il est rétabli automatiquement (on tape OUI pour confirmer).
 set -u
-
-DEPOT=mcie-project/mcie-dedicated-server-vol-1; BRANCHE=main; ZIP=""
-while [ $# -gt 0 ]; do
-	case "$1" in
-		--depot) shift; DEPOT="${1:-$DEPOT}" ;;
-		--branche) shift; BRANCHE="${1:-main}" ;;
-		-h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-		*) ZIP="$1" ;;
-	esac
-	shift
-done
-URL=${MCIE_URL:-https://github.com/$DEPOT.git}
+OWNER=mcie-project; BRANCHE=main; OUI=0; ZIPS=""
+for a in "$@"; do case "$a" in --oui|-y) OUI=1 ;; -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; *) ZIPS="$ZIPS
+$a" ;; esac; done
 ICI=$(cd "$(dirname "$0")" && pwd)
+command -v git >/dev/null 2>&1 || { echo "ERREUR : Git n'est pas installé (https://git-scm.com/download/win)."; exit 1; }
+[ -n "$ZIPS" ] || ZIPS=$(ls "$ICI"/MCIE-*-depot-github-final.zip 2>/dev/null)
+[ -n "$ZIPS" ] || { echo "ERREUR : aucun zip « MCIE-…-depot-github-final.zip » à côté de ce script ($ICI)."; exit 1; }
 
-stop() { echo; echo "ERREUR : $*"; echo; exit 1; }
-
-# --- 0. le zip du dépôt (argument, sinon le plus récent à côté du script, dans le dossier parent ou le dossier courant)
-if [ -z "$ZIP" ]; then
-	ZIP=$(ls -t "$ICI"/MCIE-Dedicated-Server-Vol-1-*-depot-github-final.zip "$ICI"/../MCIE-Dedicated-Server-Vol-1-*-depot-github-final.zip ./MCIE-Dedicated-Server-Vol-1-*-depot-github-final.zip 2>/dev/null | head -n 1)
-fi
-[ -n "$ZIP" ] && [ -f "$ZIP" ] || stop "zip du dépôt introuvable. Mettez MCIE-Dedicated-Server-Vol-1-X.Y.Z-Debian13-depot-github-final.zip à côté de ce script, ou donnez son chemin."
-ZIP="$(cd "$(dirname "$ZIP")" && pwd)/$(basename "$ZIP")"   # chemin absolu
-command -v git >/dev/null 2>&1 || stop "git n'est pas installé (Windows : https://git-scm.com/download/win ; Debian : sudo apt install git)."
-echo "== MCIE Dedicated Server Volume 1 : publication sur GitHub ($DEPOT, branche $BRANCHE)"
-echo "   Zip : $ZIP"
-
-TRAVAIL=$(mktemp -d 2>/dev/null || echo "${TMPDIR:-/tmp}/mcie-publier-$$")
-mkdir -p "$TRAVAIL/zip"
-trap 'rm -rf "$TRAVAIL"' EXIT
-
-# --- 1. décompression (unzip, sinon tar de Windows 10/11, sinon PowerShell)
-echo "== 1. Décompression"
+nom_de() { case "$1" in
+	mcie-ark-server-manager) echo "MCIE ARK Server Manager" ;;
+	mcie-7d2d-manager) echo "MCIE 7D2D Manager" ;;
+	mcie-gtarp-manager) echo "MCIE GTA RP Manager" ;;
+	mcie-dedicated-server-vol-1) echo "MCIE Dedicated Server Volume 1" ;;
+	*) echo "" ;; esac; }
 win() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
-OK=0
-if command -v unzip >/dev/null 2>&1; then
-	unzip -q "$ZIP" -d "$TRAVAIL/zip" && OK=1
-fi
-if [ "$OK" = 0 ] && [ -x /c/Windows/System32/tar.exe ]; then
-	/c/Windows/System32/tar.exe -xf "$(win "$ZIP")" -C "$(win "$TRAVAIL/zip")" && OK=1
-fi
-if [ "$OK" = 0 ] && command -v powershell.exe >/dev/null 2>&1; then
-	powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '$(win "$ZIP")' -DestinationPath '$(win "$TRAVAIL/zip")' -Force" && OK=1
-fi
-[ "$OK" = 1 ] || stop "décompression impossible de $ZIP (fichier complet ? essayez de l'ouvrir avec l'Explorateur Windows)."
-SRC="$TRAVAIL/zip/mcie-dedicated-server-vol-1"
-[ -d "$SRC" ] || SRC=$(find "$TRAVAIL/zip" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-[ -f "$SRC/README.md" ] && [ -f "$SRC/mcie-dedicated-server-vol-1/install.sh" ] || stop "le zip ne contient pas le dépôt MCIE Dedicated Server Volume 1 (README.md ou mcie-dedicated-server-vol-1/install.sh absent)."
-VERSION=$(sed -n 's/^VERSION="\(.*\)"/\1/p' "$SRC/mcie-dedicated-server-vol-1/install.sh" | head -n 1)
-[ -n "$VERSION" ] || VERSION=$(basename "$ZIP" | sed -n 's/^MCIE-Dedicated-Server-Vol-1-\([0-9.]*\)-.*/\1/p')
-TAG=v$VERSION
-echo "   MCIE Dedicated Server Volume 1 $VERSION pour Debian 13 (étiquette $TAG)"
 
-# --- 2. le dépôt GitHub existe-t-il ? (la connexion GitHub peut s'ouvrir ici)
-echo "== 2. Accès au dépôt $URL"
-git ls-remote "$URL" >"$TRAVAIL/ls.txt" 2>"$TRAVAIL/ls.err"
-if [ $? -ne 0 ]; then
-	cat "$TRAVAIL/ls.err"
-	stop "dépôt inaccessible. Vérifiez qu'il existe : https://github.com/$DEPOT
-   (sinon créez-le sur https://github.com/new : propriétaire ${DEPOT%%/*}, nom ${DEPOT#*/}, Public, sans README)
-   et que vous êtes connecté avec le compte ${DEPOT%%/*}."
-fi
+publier() {  # publier <zip> ; retourne 0 si publié
+	ZIP="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+	T=$(mktemp -d 2>/dev/null || echo "${TMPDIR:-/tmp}/mcie-$$-$RANDOM"); mkdir -p "$T/zip"
+	err() { echo "   ERREUR : $*"; rm -rf "$T"; return 1; }
+	echo; echo "=================================================================="
+	echo "Zip : $(basename "$ZIP")"
+	{ command -v unzip >/dev/null 2>&1 && unzip -q "$ZIP" -d "$T/zip"; } ||
+	{ tar -xf "$ZIP" -C "$T/zip" 2>/dev/null; } ||
+	{ command -v powershell.exe >/dev/null 2>&1 && powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '$(win "$ZIP")' -DestinationPath '$(win "$T/zip")' -Force"; } ||
+	{ err "décompression impossible (zip incomplet ?)"; return 1; }
+	SRC=$(find "$T/zip" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+	APP=$(basename "$SRC"); NOM=$(nom_de "$APP")
+	[ -n "$NOM" ] && [ -f "$SRC/$APP/install.sh" ] || { err "ce zip n'est pas un dépôt MCIE connu ($APP)"; return 1; }
+	DEPOT=$OWNER/$APP; URL=${MCIE_URL:-https://github.com/$DEPOT.git}
+	[ -n "${MCIE_URL_BASE:-}" ] && URL="$MCIE_URL_BASE/$APP.git"
+	VERSION=$(sed -n 's/^VERSION="\(.*\)"/\1/p' "$SRC/$APP/install.sh" | head -n 1); TAG=v$VERSION
+	echo "Projet : $NOM $VERSION  ->  https://github.com/$DEPOT"
+	git ls-remote "$URL" >"$T/ls.txt" 2>"$T/ls.err" || { cat "$T/ls.err"; err "dépôt $DEPOT inaccessible : créez-le sur https://github.com/new (propriétaire $OWNER, nom $APP, Public, sans README) et connectez-vous avec le compte $OWNER"; return 1; }
+	# Les anciennes versions restent TOUJOURS sur GitHub : chaque version s'ajoute par-dessus l'historique.
+	NEUF=1; FORCE=0
+	if grep -q "refs/heads/$BRANCHE\$" "$T/ls.txt"; then
+		git clone -q --branch "$BRANCHE" "$URL" "$T/depot" 2>/dev/null || { err "lecture de $DEPOT impossible"; return 1; }
+		NEUF=0
+		VACT=$(sed -n 's/^VERSION="\(.*\)"/\1/p' "$T/depot/$APP/install.sh" 2>/dev/null | head -n 1)
+		echo "   GitHub : version ${VACT:-inconnue} -> ajout de la $VERSION par-dessus (anciennes versions conservées)"
+		# historique des anciennes versions absent de main (publication précédente « nouveau départ ») : on le rétablit
+		git -C "$T/depot" fetch -q --tags origin 2>/dev/null
+		ANC=$(git -C "$T/depot" tag -l 'v*' --sort=-v:refname | grep -v "^$TAG\$" | head -n 1)
+		if [ -n "$ANC" ] && ! git -C "$T/depot" merge-base --is-ancestor "$ANC^{commit}" HEAD 2>/dev/null; then
+			echo "   L'historique des anciennes versions ($ANC et avant) n'est plus sur la branche $BRANCHE : il est rétabli,"
+			echo "   puis $VERSION est ajoutée par-dessus. Rien n'est supprimé (Releases et étiquettes conservées)."
+			if [ $OUI -ne 1 ]; then printf "   Tapez OUI pour continuer : "; read -r R || R=""; [ "$R" = OUI ] || [ "$R" = oui ] || { err "annulé pour $NOM, rien n'a été envoyé"; return 1; }; fi
+			git -C "$T/depot" checkout -q -B "$BRANCHE" "$ANC^{commit}" || { err "rétablissement de $ANC impossible"; return 1; }
+			FORCE=1
+		fi
+	fi
+	if [ $NEUF -eq 1 ]; then mkdir -p "$T/depot"; git -C "$T/depot" init -q; git -C "$T/depot" checkout -q -b "$BRANCHE"; fi
+	(
+		cd "$T/depot" || exit 1
+		git remote get-url origin >/dev/null 2>&1 && git remote set-url origin "$URL" || git remote add origin "$URL"
+		git config core.autocrlf false; git config push.negotiate false; git config core.longpaths true; git config core.quotepath false; git config http.postBuffer 524288000
+		git config user.name >/dev/null 2>&1 || git config user.name "$OWNER"
+		git config user.email >/dev/null 2>&1 || git config user.email "$OWNER@users.noreply.github.com"
+		find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+		cp -R "$SRC"/. . || exit 1
+		git add -A; git ls-files -z '*.sh' | xargs -0 -r git update-index --chmod=+x
+		if git diff --cached --quiet 2>/dev/null && [ $NEUF -eq 0 ] && [ $FORCE -eq 0 ]; then echo "   aucun changement"; else git commit -q -m "$NOM $VERSION pour Debian 13" || exit 1; fi
+		git tag -f "$TAG" >/dev/null
+		if [ $FORCE -eq 1 ]; then git push -q -f -u origin "$BRANCHE" || exit 2; else git push -q -u origin "$BRANCHE" || exit 2; fi
+		git push -q -f origin "refs/tags/$TAG" || exit 2
+	)
+	rc=$?
+	[ $rc -eq 0 ] || { err "envoi refusé vers $DEPOT (connexion avec le compte $OWNER ? droits sur le dépôt ?)"; return 1; }
+	echo "   OK : https://github.com/$DEPOT  (étiquette $TAG : ISO et Release en 20 à 30 minutes, onglet Actions)"
+	rm -rf "$T"; return 0
+}
 
-# --- 3. copie de travail : clone léger si le dépôt a déjà des commits, sinon dépôt neuf
-echo "== 3. Préparation"
-if grep -q "refs/heads/$BRANCHE\$" "$TRAVAIL/ls.txt"; then
-	git clone -q --depth 1 --branch "$BRANCHE" "$URL" "$TRAVAIL/depot" || stop "clonage impossible."
-	echo "   dépôt existant : l'historique est conservé"
-else
-	mkdir -p "$TRAVAIL/depot"
-	git -C "$TRAVAIL/depot" init -q
-	git -C "$TRAVAIL/depot" checkout -q -b "$BRANCHE"
-	git -C "$TRAVAIL/depot" remote add origin "$URL"
-	echo "   dépôt vide : premier envoi"
-fi
-cd "$TRAVAIL/depot" || exit 1
-git config core.autocrlf false          # garder les fins de ligne Linux des scripts .sh
-git config core.longpaths true
-git config core.quotepath false
-git config push.negotiate false
-git config http.postBuffer 524288000
-git config user.name >/dev/null 2>&1 || git config user.name "${DEPOT%%/*}"
-git config user.email >/dev/null 2>&1 || git config user.email "${DEPOT%%/*}@users.noreply.github.com"
-
-# --- 4. remplacement des fichiers par ceux du zip
-echo "== 4. Mise à jour des fichiers"
-find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-cp -R "$SRC"/. . || stop "copie des fichiers impossible."
-find . -path ./.git -prune -o -type f -size +95M -print | while read -r f; do
-	echo "   trop gros pour GitHub (> 95 Mo), non envoyé : $f"; rm -f "$f"
+OK=""; KO=""
+OLDIFS=$IFS; IFS='
+'
+for z in $ZIPS; do
+	IFS=$OLDIFS
+	[ -f "$z" ] || { KO="$KO
+   $z (introuvable)"; continue; }
+	if publier "$z"; then OK="$OK
+   $(basename "$z")"; else KO="$KO
+   $(basename "$z")"; fi
 done
-git add -A
-# scripts Linux exécutables, même envoyés depuis Windows
-git ls-files -z '*.sh' | xargs -0 -r git update-index --chmod=+x
-if git diff --cached --quiet 2>/dev/null; then
-	echo "   aucun changement par rapport à GitHub."
-else
-	git commit -q -m "MCIE Dedicated Server Volume 1 $VERSION pour Debian 13" || stop "commit impossible."
-	echo "   commit : $(git log -1 --format='%h %s')"
-fi
-git tag -f "$TAG" >/dev/null
-
-# --- 5. envoi
-echo "== 5. Envoi vers GitHub"
-git push -u origin "$BRANCHE" || stop "envoi refusé : vérifiez l'identification (compte ${DEPOT%%/*}) et vos droits sur $DEPOT."
-git push -f origin "refs/tags/$TAG" >/dev/null 2>&1 && echo "   étiquette $TAG envoyée : construction de l'ISO lancée"
-
-echo
-echo "Terminé : https://github.com/$DEPOT"
-echo "ISO et Release : https://github.com/$DEPOT/actions  (15 à 25 minutes),"
-echo "   puis https://github.com/$DEPOT/releases/tag/$TAG — ISO, applications, documentation, SHA256SUMS."
+echo; echo "=================================================================="
+[ -n "$OK" ] && echo "Publiés :$OK"
+[ -n "$KO" ] && { echo "Non publiés :$KO"; exit 1; }
+exit 0

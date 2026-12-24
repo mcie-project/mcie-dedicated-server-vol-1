@@ -19,13 +19,14 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PRODUCT = "MCIE Dedicated Server Volume 1"
-VERSION = "1.0.3"
+VERSION = "2.0.0"
 HERE = Path(__file__).resolve().parent
 CONF_PATH = Path(os.environ.get("MCIE_DS_CONF", "/etc/mcie-ds/portail.json"))
 INSTALL_CONF = Path(os.environ.get("MCIE_DS_INSTALL", "/etc/mcie-ds/install.conf"))
@@ -37,19 +38,19 @@ SERVERS = {
         "nom": "ARK: Survival Evolved", "service": "ark-server", "panneau": "mcie-ark-panel",
         "port_panneau": 9090, "ports_jeu": "7777/UDP, 7778/UDP, 27015/UDP",
         "local": "27020/TCP (RCON)", "plateformes": "PC (Steam, Epic Games)",
-        "conf": "/etc/mcie-ark/install.conf",
+        "conf": "/etc/mcie-ark/install.conf", "ports_json": "/var/lib/mcie-ark/ports.json",
     },
     "7d2d": {
         "nom": "7 Days to Die", "service": "7dtd-server", "panneau": "mcie-7d2d-panel",
         "port_panneau": 8090, "ports_jeu": "26900/TCP+UDP, 26901-26903/UDP",
         "local": "8081/TCP (telnet)", "plateformes": "PC Steam (PS5 / Xbox Series : 8 joueurs max.)",
-        "conf": "/etc/mcie-7d2d/install.conf",
+        "conf": "/etc/mcie-7d2d/install.conf", "ports_json": "/var/lib/mcie-7d2d/ports.json",
     },
     "gtarp": {
         "nom": "GTA RP (FiveM)", "service": "mcie-fivem", "panneau": "mcie-gtarp-panel",
         "port_panneau": 7090, "ports_jeu": "30120/TCP+UDP",
         "local": "40120/TCP (txAdmin)", "plateformes": "PC (GTA V pour PC + FiveM)",
-        "conf": "/etc/mcie-gtarp/install.conf",
+        "conf": "/etc/mcie-gtarp/install.conf", "ports_json": "/var/lib/mcie-gtarp/ports.json",
     },
 }
 ACTIONS = {"start", "stop", "restart", "enable", "disable"}
@@ -197,8 +198,23 @@ def local_ip():
 
 
 def public_ip():
-    if time.time() - _PUBLIC["t"] < 600 and _PUBLIC["ip"]:
-        return _PUBLIC["ip"]
+    """Adresse publique, cherchée en tâche de fond : le diagnostic s'affiche tout de suite,
+    même sans Internet (avant : jusqu'à 8 s d'attente, ou « Diagnostic indisponible »)."""
+    if time.time() - _PUBLIC["t"] > 600 and not _PUBLIC.get("busy"):
+        _PUBLIC["busy"] = True
+        threading.Thread(target=_fetch_public_ip, daemon=True).start()
+    return _PUBLIC["ip"]
+
+
+def _fetch_public_ip():
+    try:
+        _fetch_public_ip_now()
+    finally:
+        _PUBLIC["busy"] = False
+        _PUBLIC["t"] = time.time() if _PUBLIC["ip"] else time.time() - 540  # nouvel essai dans 1 min
+
+
+def _fetch_public_ip_now():
     for url in ("https://api.ipify.org", "https://ifconfig.me/ip"):
         try:
             with urllib.request.urlopen(url, timeout=4) as r:
@@ -225,15 +241,40 @@ def listening():
     return res
 
 
+def game_ports(key):
+    """Ports réellement utilisés : ceux publiés par le panneau du serveur (ports.json, mis à jour
+    à chaque démarrage et à chaque ouverture du panneau), sinon les ports par défaut."""
+    try:
+        j = json.loads(Path(SERVERS[key]["ports_json"]).read_text("utf-8"))
+        ports = [(p["proto"].lower(), int(p["port"])) for p in j.get("ports", [])]
+        if ports:
+            return ports
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return EXPECTED[key]
+
+
+CONNECT = {
+    "ark": "ARK : onglet LAN de la liste des serveurs, ou console (Tab) : open {ip}:{port}",
+    "7d2d": "7 Days to Die : Rejoindre une partie › LAN, ou « Se connecter à l'IP » {ip} port {port}",
+    "gtarp": "FiveM : touche F8 puis connect {ip}:{port}",
+}
+
+
 def network():
     lst = listening()
-    out = {"ip_locale": local_ip(), "ip_publique": public_ip(), "serveurs": []}
-    for key, ports in EXPECTED.items():
+    ip = local_ip()
+    out = {"ip_locale": ip, "ip_publique": public_ip(), "serveurs": []}
+    for key in EXPECTED:
         s = SERVERS[key]
         if not (UNIT_DIR / f"{s['service']}.service").exists():
             continue
+        ports = game_ports(key)
         out["serveurs"].append({"id": key, "nom": s["nom"], "actif": unit_state(s["service"])["actif"],
-                                "ports": [{"proto": pr.upper(), "port": po, "ouvert": (pr, po) in lst} for pr, po in ports]})
+                                "lan": CONNECT[key].format(ip=ip or "IP", port=ports[0][1]),
+                                "ports": [{"proto": pr.upper(), "port": po,
+                                           "ouvert": (pr, po) in lst or (pr == "udp" and ("udp", po) in lst)}
+                                          for pr, po in ports]})
     return out
 
 

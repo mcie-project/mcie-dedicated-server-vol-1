@@ -154,11 +154,11 @@ document.querySelectorAll('.calc input,.calc select').forEach(e=>e.addEventListe
 async function net(){
   try{const r=await fetch('api/reseau',{cache:'no-store'});const n=await r.json();
     $('#net').innerHTML=`<dl><dt>Adresse locale du serveur</dt><dd>${n.ip_locale||'?'} <span class="muted">(à utiliser pour les redirections de ports et les tests en LAN)</span></dd>
-      <dt>Adresse publique</dt><dd>${n.ip_publique||'inconnue'} <span class="muted">(à donner aux joueurs ; à tester depuis l'extérieur)</span></dd></dl>`+
-      (n.serveurs.length?'<table><thead><tr><th>Serveur</th><th>Ports du jeu ouverts sur cette machine</th></tr></thead><tbody>'+n.serveurs.map(s=>`<tr><td>${s.nom}${s.actif?'':' <span class="pill off">arrêté</span>'}</td><td>${s.ports.map(p=>`<span class="pill ${p.ouvert?'on':(s.actif?'mid':'na')}">${p.port}/${p.proto} ${p.ouvert?'à l\'écoute':'fermé'}</span>`).join(' ')}</td></tr>`).join('')+'</tbody></table><p class="muted">« À l\'écoute » : le serveur est prêt. Si les joueurs extérieurs n\'arrivent pas à se connecter, le blocage vient des redirections de la box ou du routeur.</p>':'<span class="muted">Aucun serveur installé.</span>');
+      <dt>Adresse publique</dt><dd>${n.ip_publique||'recherche en cours… (actualisée automatiquement)'} <span class="muted">(à donner aux joueurs ; à tester depuis l'extérieur)</span></dd></dl>`+
+      (n.serveurs.length?'<table><thead><tr><th>Serveur</th><th>Ports du jeu ouverts sur cette machine</th><th>Se connecter en réseau local</th></tr></thead><tbody>'+n.serveurs.map(s=>`<tr><td>${s.nom}${s.actif?'':' <span class="pill off">arrêté</span>'}</td><td>${s.ports.map(p=>`<span class="pill ${p.ouvert?'on':(s.actif?'mid':'na')}">${p.port}/${p.proto} ${p.ouvert?'à l\'écoute':'fermé'}</span>`).join(' ')}</td><td class="muted">${s.lan||''}</td></tr>`).join('')+'</tbody></table><p class="muted">« À l\'écoute » : le serveur est prêt. Si les joueurs extérieurs n\'arrivent pas à se connecter, le blocage vient des redirections de la box ou du routeur.</p>':'<span class="muted">Aucun serveur installé.</span>');
   }catch(e){$('#net').textContent='Diagnostic indisponible.'}
 }
-load().then(calc);net();setInterval(load,10000);setInterval(net,30000);
+load().then(calc);net();setInterval(load,10000);setInterval(net,15000);
 </script>
 </body>
 </html>

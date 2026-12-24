@@ -1,10 +1,16 @@
 # Historique des versions
 
+## 2.0.0
+- Dépôt simplifié : moins de fichiers (README unique, plus de doublons .txt ni de zips dans le dépôt) ; la documentation HTML/PDF, les zips et l'ISO sont fabriqués par GitHub Actions (workflow unique « Release ») et joints à la Release. Les anciennes versions restent disponibles : historique, étiquettes v1.x et Releases conservés.
+- Publication corrigée : un seul script publier-github.bat / .sh pour les quatre projets ; chaque zip est publié dans SON dépôt, reconnu d'après le contenu du zip (avant, des scripts de même nom pouvaient se remplacer dans Téléchargements et tout envoyer vers ARK Server Manager). Le script rétablit l'historique des anciennes versions s'il avait été retiré. Fichier .bat avec fins de ligne Windows (CRLF).
+- Serveurs inclus : MCIE ARK Server Manager 2.0.0, MCIE 7D2D Manager 2.0.0, MCIE GTA RP Manager 2.0.0.
+- Reprend toutes les corrections de la 1.0.3 (réglages conservés au redémarrage, personnages enregistrés avant chaque arrêt, message Steam corrigé, réseau local, clavier identique à chaque démarrage).
+
 ## 1.0.3
-- Serveurs mis à jour : MCIE ARK Server Manager 1.0.7, MCIE 7D2D Manager 1.0.7, MCIE GTA RP Manager 1.0.5.
-- Correction du « délai dépassé » à la connexion aux trois jeux : chaque serveur attend que le réseau soit prêt avant de démarrer ; steamclient.so vérifié et réparé (ARK, 7 Days to Die) ; carte réseau à adresse fixe en « auto » ; ports ouverts si un pare-feu est actif.
-- Chaque panneau affiche une zone « Connexion des joueurs » ; diagnostic en console : `sudo mcie-diagnostic-ark`, `sudo mcie-diagnostic-7d2d`, `sudo mcie-diagnostic-gtarp`.
-- Assistant du premier démarrage : la configuration réseau saisie utilise « auto ».
+- Serveurs mis à jour : MCIE ARK Server Manager 1.0.7, MCIE 7D2D Manager 1.0.7, MCIE GTA RP Manager 1.0.5 (réglages réappliqués avant chaque démarrage, monde et personnages enregistrés avant chaque arrêt, message Steam corrigé, ligne « Réseau local (LAN) » dans chaque panneau). Voir le CHANGELOG de chaque serveur.
+- Portail (port 6090) — Diagnostic réseau : les ports affichés sont ceux réellement configurés dans chaque panneau (fichier ports.json) et non plus des valeurs fixes ; nouvelle colonne « Se connecter en réseau local » (adresse et commande pour ARK, 7 Days to Die et FiveM) ; l'adresse publique est cherchée en tâche de fond : la section s'affiche immédiatement, même sans Internet (avant : attente ou « Diagnostic indisponible »).
+- Arrêt et redémarrage depuis le portail : chaque serveur enregistre maintenant le monde et les personnages avant de s'arrêter (ExecStop des services).
+- Clavier identique à chaque démarrage : la disposition choisie à l'installation de l'ISO (AZERTY français par défaut) est réappliquée par le service mcie-clavier sur toutes les consoles et enregistrée dans l'initramfs ; elle ne revient plus en QWERTY.
 
 ## 1.0.2
 - ISO : configuration réseau manuelle obligatoire pendant l'installation (adresse IP fixe, masque, passerelle, DNS ; DHCP désactivé).

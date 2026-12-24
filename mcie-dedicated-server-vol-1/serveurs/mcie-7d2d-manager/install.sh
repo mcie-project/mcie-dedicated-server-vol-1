@@ -14,7 +14,7 @@
 set -euo pipefail
 
 PRODUCT="MCIE 7D2D Manager"
-VERSION="1.0.7"
+VERSION="2.0.0"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR=/opt/mcie-7d2d-manager
 CONF_DIR=/etc/mcie-7d2d
@@ -216,7 +216,7 @@ if [[ ! -s $CONFIG_XML ]]; then
         --set-prop WorldGenSeed "MCIE" --set-prop GameName "MCIE" --set-prop Region "Europe" --set-prop Language "French" \
         --set-prop TelnetEnabled true --set-prop TelnetPort 8081 --set-prop TelnetPassword "$TELNET_PW" \
         --set-prop EACEnabled true --set-prop ServerAllowCrossplay "$XP" --set-prop IgnoreEOSSanctions false \
-        --set-prop WebDashboardEnabled false
+        --set-prop WebDashboardEnabled false --set-prop PersistentPlayerProfiles true
   echo "TELNET_PASSWORD_INITIAL=$TELNET_PW" > "$CONF_DIR/telnet-password.txt"
   chmod 600 "$CONF_DIR/telnet-password.txt"
   ok "serverconfig.xml créé ($PLAYERS joueurs, monde $WORLD, cross-play $XP)"
@@ -226,40 +226,6 @@ fi
 chown -R "$GAME_USER:$GAME_USER" "$DATA_DIR" "$CONF_DIR" "$GAME_HOME/logs"
 panel --write-start
 
-# ---------------------------------------------------------------------------
-say "Réseau et pare-feu (connexion des joueurs)"
-# Adresse fixe : « allow-hotplug » laisse systemd démarrer le jeu avant que la carte réseau
-# soit configurée ; le jeu ne joint alors pas ses services en ligne et les joueurs
-# obtiennent « délai dépassé ». « auto » fait attendre le réseau au démarrage.
-if [[ -f /etc/network/interfaces ]]; then
-  for IFC in $(awk '$1=="iface" && $4=="static"{print $2}' /etc/network/interfaces); do
-    if grep -qE "^allow-hotplug[[:space:]]+$IFC([[:space:]]|$)" /etc/network/interfaces; then
-      cp -a /etc/network/interfaces "/etc/network/interfaces.avant-mcie-$(date +%Y%m%d-%H%M%S)"
-      sed -i -E "s/^allow-hotplug[[:space:]]+$IFC([[:space:]]|$)/auto $IFC\1/" /etc/network/interfaces
-      ok "carte $IFC (adresse fixe) : attendue au démarrage (auto)"
-    fi
-  done
-fi
-systemctl enable -q ifupdown-wait-online.service 2>/dev/null || true
-# Pare-feu : ouvre les ports du jeu s'il y en a un actif (Debian n'en installe pas par défaut)
-if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
-  for P in 26900/tcp 26900:26903/udp; do ufw allow "$P" >/dev/null; done; ok "ports ouverts dans ufw : 26900/tcp 26900:26903/udp"
-elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
-  for P in 26900/tcp 26900:26903/udp; do firewall-cmd -q --permanent --add-port="${P/:/-}"; done; firewall-cmd -q --reload
-  ok "ports ouverts dans firewalld : 26900/tcp 26900:26903/udp"
-elif command -v nft >/dev/null 2>&1 && nft list ruleset 2>/dev/null | grep -qE "hook input.*policy drop"; then
-  warn "Pare-feu nftables actif (politique « drop ») : ouvrez les ports 26900/tcp 26900:26903/udp, sinon « délai dépassé »."
-else
-  ok "aucun pare-feu actif sur cette machine"
-fi
-
-cat > /usr/local/sbin/mcie-diagnostic-7d2d <<EOF
-#!/bin/sh
-# $PRODUCT : diagnostic de connexion des joueurs (« délai dépassé »)
-exec runuser -u $GAME_USER -- env MCIE_7D2D_CONF=$CONF_DIR/panel.json MCIE_7D2D_DATA=$DATA_DIR python3 $APP_DIR/app.py --diagnostic
-EOF
-chmod 755 /usr/local/sbin/mcie-diagnostic-7d2d
-ok "diagnostic : sudo mcie-diagnostic-7d2d"
 # ---------------------------------------------------------------------------
 say "Services systemd"
 SYSTEMCTL=$(command -v systemctl)
@@ -278,9 +244,10 @@ Environment=MCIE_7D2D_DATA=$DATA_DIR
 # avant chaque démarrage : vérifie serverconfig.xml (nom, joueurs…), le recopie et régénère start.sh
 ExecStartPre=/usr/bin/python3 $APP_DIR/app.py --prepare-start
 ExecStart=$DATA_DIR/start.sh
+# avant chaque arrêt (panneau, portail, extinction) : enregistre le monde et les personnages
+ExecStop=/usr/bin/python3 $APP_DIR/app.py --before-stop
 LimitNOFILE=100000
 Restart=on-failure
-TimeoutStartSec=300
 RestartSec=20
 KillSignal=SIGINT
 TimeoutStopSec=180
@@ -353,6 +320,4 @@ cat <<EOF
     26900/TCP, 26900/UDP et 26901-26903/UDP.
   Ne pas ouvrir sur Internet : $PORT/TCP (panneau), 8081/TCP (telnet), 8080/TCP.
 
-  « Délai dépassé » en se connectant ? Diagnostic : panneau › Tableau de bord ›
-  « Connexion des joueurs », ou en console : sudo mcie-diagnostic-7d2d
 EOF

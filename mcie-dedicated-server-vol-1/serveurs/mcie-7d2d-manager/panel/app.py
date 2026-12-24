@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "1.0.7"
+VERSION = "2.0.0"
 PRODUCT = "MCIE 7D2D Manager"
 APPID = "294420"
 BASE = Path(__file__).resolve().parent
@@ -215,149 +215,6 @@ def install_info():
     except OSError:
         pass
     return res
-
-
-# ---------------------------------------------------------------- réseau : diagnostic « délai dépassé »
-def local_ip():
-    """Adresse IPv4 principale de la machine (aucun paquet n'est envoyé)."""
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.connect(("192.0.2.1", 9))
-            return s.getsockname()[0]
-    except OSError:
-        return ""
-
-
-def has_default_route():
-    try:
-        with open("/proc/net/route") as f:
-            return any(len(l.split()) > 2 and l.split()[1] == "00000000" for l in f.read().splitlines()[1:])
-    except OSError:
-        return True
-
-
-def wait_network(max_wait=120, host="api.steampowered.com"):
-    """Au démarrage de la machine, attend l'adresse IP, la passerelle et le DNS.
-    Sans cela, le jeu démarre avant le réseau : sa connexion aux services en ligne
-    (Steam, Epic, Cfx.re) échoue et les joueurs obtiennent « délai dépassé »."""
-    end = time.time() + max_wait
-    while time.time() < end:
-        ip = local_ip()
-        if ip and not ip.startswith("127.") and has_default_route():
-            try:
-                socket.getaddrinfo(host, 443)
-                return True
-            except OSError:
-                pass
-        time.sleep(2)
-    print(f"Réseau non prêt après {max_wait} s : démarrage quand même.", flush=True)
-    return False
-
-
-def listening_ports():
-    """Ports TCP/UDP à l'écoute sur la machine : {("tcp", 26900), ("udp", 26900), …}."""
-    res = set()
-    try:
-        out = subprocess.run(["ss", "-H", "-lntu"], capture_output=True, text=True, timeout=5).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    for line in out.splitlines():
-        f = line.split()
-        if len(f) >= 5:
-            try:
-                res.add((f[0].lower(), int(f[4].rsplit(":", 1)[1])))
-            except (ValueError, IndexError):
-                pass
-    return res
-
-
-def ensure_steamclient(fallback=(), targets=()):
-    """Les serveurs Steam sous Linux cherchent steamclient.so dans ~/.steam/sdk64 (et sdk32).
-    S'il manque : « SteamAPI_Init() failed », le serveur tourne mais n'accepte pas les
-    joueurs Steam, qui restent bloqués jusqu'au « délai dépassé »."""
-    home = Path(os.environ.get("HOME") or Path.home())
-    done = []
-    for arch, sdk in (("linux64", "sdk64"), ("linux32", "sdk32")):
-        sdk_dir = home / ".steam" / sdk
-        src = None
-        for base in (home / ".local/share/Steam/steamcmd", home / ".steam/steamcmd", home / ".local/share/Steam",
-                     home / ".steam/steam", home / "Steam", home / "steamcmd"):
-            cand = base / arch / "steamclient.so"
-            if cand.is_file() and cand.resolve().parent != sdk_dir.resolve():
-                src = cand
-                break
-        if src is None and arch == "linux64":
-            src = next((Path(c) for c in fallback if Path(c).is_file()), None)
-        if src is None:
-            continue
-        dst = sdk_dir / "steamclient.so"
-        try:
-            # ~/.steam/sdk64 peut être un lien vers le dossier de SteamCMD : on n'y touche pas s'il est valide
-            if sdk_dir.is_symlink() and dst.is_file():
-                pass
-            elif not dst.is_file() or dst.stat().st_size != src.stat().st_size:
-                sdk_dir.mkdir(parents=True, exist_ok=True)
-                if dst.is_symlink() or dst.exists():
-                    dst.unlink()
-                shutil.copy2(src, dst)
-                done.append(str(dst))
-            if arch == "linux64":
-                for t in map(Path, targets):
-                    if t.parent.is_dir() and not t.exists():
-                        shutil.copy2(src, t)
-                        done.append(str(t))
-        except OSError as e:
-            print(f"steamclient.so : copie impossible vers {dst} ({e})", flush=True)
-    return done
-
-
-def steamclient_ok():
-    home = Path(os.environ.get("HOME") or Path.home())
-    return (home / ".steam" / "sdk64" / "steamclient.so").is_file()
-
-
-def net_status(expected, log_text, problems_re, starting_msg):
-    """Diagnostic affiché dans le tableau de bord : ports réellement à l'écoute et erreurs du journal."""
-    lst = listening_ports()
-    running = is_running()
-    ports = [{"proto": pr.upper(), "port": po, "ouvert": None if lst is None else (pr, po) in lst} for pr, po in expected]
-    problems = []
-    for rx, msg in problems_re:
-        if re.search(rx, log_text or "", re.I | re.M) and msg not in problems:
-            problems.append(msg)
-    if not running:
-        problems.insert(0, "Le serveur est arrêté : démarrez-le, sinon les joueurs obtiennent « délai dépassé ».")
-    elif lst is not None and not all(p["ouvert"] for p in ports):
-        problems.insert(0, starting_msg)
-    return {"ipLocale": local_ip(), "ports": ports, "problemes": problems, "enMarche": running,
-            "pret": running and lst is not None and all(p["ouvert"] for p in ports) and not problems}
-
-
-PROBLEMS_7D2D = [
-    (r"SteamAPI_Init\(\) failed|\[S_API FAIL\]|steamclient\.so.*(not found|cannot open)",
-     "Steam ne s'est pas initialisé (steamclient.so introuvable) : les joueurs Steam ne peuvent pas entrer. "
-     "Redémarrez le serveur : le panneau répare ce fichier avant chaque démarrage."),
-    (r"\[EOS\].*(login failed|failed to (log ?in|create|connect)|EOS_InvalidAuth|EOS_TimedOut|EOS_NoConnection)",
-     "La connexion aux services Epic Online Services (EOS) a échoué au démarrage du serveur : "
-     "vérifiez Internet et le DNS de la machine, puis redémarrez le serveur."),
-    (r"Address already in use|could not bind|failed to bind",
-     "Un port du jeu est déjà utilisé par un autre programme (deux serveurs sur le même port ?)."),
-]
-
-
-def game_ports():
-    xml = read_text(config_file())
-    try:
-        p = int(get_prop(xml, "ServerPort") or 26900)
-    except ValueError:
-        p = 26900
-    return [("tcp", p), ("udp", p)]
-
-
-def net_diag():
-    return net_status(game_ports(), tail(log_file(), 400_000, 4000), PROBLEMS_7D2D,
-                      "Le serveur démarre encore (chargement ou génération du monde : jusqu'à 20 minutes) : "
-                      "le port du jeu s'ouvre à la fin. Une connexion avant donne « délai dépassé ».")
 
 
 # ---------------------------------------------------------------- lancement
@@ -672,7 +529,7 @@ class Handler(BaseHTTPRequestHandler):
                     "version": VERSION, "product": PRODUCT, "state": service_state(), "installed": exe.exists(),
                     "serverDir": str(server_dir()), "configFile": str(config_file()),
                     "userData": CONF["user_data"], "updating": UPDATE["running"], "service": CONF["service"],
-                    "system": sysinfo(), "install": install_info(), "net": net_diag(),
+                    "system": sysinfo(), "install": install_info(), "lan": lan_info(),
                 })
             if path == "/api/config":
                 return self._send(200, {"xml": read_text(config_file()), "path": str(config_file()),
@@ -784,19 +641,147 @@ def ask_password(from_stdin):
     return pw
 
 
+def local_ip():
+    """Adresse IPv4 principale de la machine (aucun paquet n'est envoyé)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))
+            return s.getsockname()[0]
+    except OSError:
+        return ""
+
+
+def lan_info():
+    """Adresse à utiliser sur le réseau local et ports du jeu (affichés dans le panneau et lus
+    par le portail MCIE Dedicated Server Volume 1 via ports.json)."""
+    try:
+        SP = int(get_prop(read_text(config_file()), "ServerPort") or 26900)
+    except ValueError:
+        SP = 26900
+    info = {"ip": local_ip(), "ports": [
+        {"proto": "tcp", "port": SP, "role": "jeu"},
+        {"proto": "udp", "port": SP, "role": "jeu"},
+        {"proto": "udp", "port": SP + 1, "role": "jeu (+1)"},
+        {"proto": "udp", "port": SP + 2, "role": "jeu (+2)"},
+    ]}
+    try:
+        DATA.mkdir(parents=True, exist_ok=True)
+        p = DATA / "ports.json"
+        p.write_text(json.dumps(info, ensure_ascii=False), "utf-8")
+        p.chmod(0o644)
+    except OSError:
+        pass
+    return info
+
+
+def ensure_steam(appid, appid_dir, extra_dirs=()):
+    """Corrige les messages Steam au démarrage (« [S_API FAIL] SteamAPI_Init() failed »,
+    « steamclient.so: cannot open shared object file », « no appID found ») : sans eux, le serveur
+    ne s'authentifie pas auprès de Steam (liste des serveurs, LAN, identité des joueurs).
+    - steam_appid.txt à côté de l'exécutable ;
+    - ~/.steam/sdk64 et ~/.steam/sdk32 -> steamclient.so de SteamCMD (ou celui livré avec le jeu)."""
+    done = []
+    try:
+        f = Path(appid_dir) / "steam_appid.txt"
+        if Path(appid_dir).is_dir() and (not f.is_file() or f.read_text().strip() != str(appid)):
+            f.write_text(f"{appid}\n")
+            done.append("steam_appid.txt")
+    except OSError:
+        pass
+    home = Path(os.environ.get("HOME") or Path.home())
+    roots = [home / ".local/share/Steam/steamcmd", home / ".steam/steamcmd", home / ".steam/steam",
+             home / "Steam", home / ".local/share/Steam", Path("/usr/lib/games/steam")] + [Path(d) for d in extra_dirs]
+    for arch, sub in (("sdk64", "linux64"), ("sdk32", "linux32")):
+        dst = home / ".steam" / arch / "steamclient.so"
+        if dst.is_file():
+            continue
+        src = next((r / sub / "steamclient.so" for r in roots if (r / sub / "steamclient.so").is_file()), None)
+        if src is None and arch == "sdk64":
+            src = next((Path(d) / "steamclient.so" for d in extra_dirs if (Path(d) / "steamclient.so").is_file()), None)
+        if src is None:
+            continue
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.is_symlink():
+                dst.unlink()
+            dst.symlink_to(src)
+            done.append(f"~/.steam/{arch}/steamclient.so")
+        except OSError:
+            pass
+    return done
+
+
+def player_dirs():
+    """Dossiers Player des parties (personnages : inventaire, niveau, position…)."""
+    saves = Path(CONF["user_data"]) / "Saves"
+    return [p for p in saves.glob("*/*/Player") if p.is_dir()] if saves.is_dir() else []
+
+
+def snapshot_players(keep=10):
+    """Copie de sécurité des personnages avant chaque démarrage."""
+    dirs = player_dirs()
+    if not dirs:
+        return None
+    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    root = DATA / "sauvegardes-personnages"
+    for d in dirs:
+        try:
+            shutil.copytree(d, root / ts / d.parent.parent.name / d.parent.name / "Player")
+        except OSError:
+            pass
+    for old in sorted(p for p in root.iterdir() if p.is_dir())[:-keep]:
+        shutil.rmtree(old, ignore_errors=True)
+    return ts
+
+
+def ensure_persistence(xml):
+    """Réglages indispensables pour retrouver son personnage à chaque partie :
+    - UserDataFolder fixé (les sauvegardes ne dépendent plus du dossier personnel) ;
+    - PersistentPlayerProfiles=true (chaque joueur garde toujours le même personnage) ;
+    - un nom de partie (GameName) toujours écrit (celui que le jeu utilisait déjà)."""
+    vals = {}
+    if not get_prop(xml, "UserDataFolder"):
+        vals["UserDataFolder"] = CONF["user_data"]
+    flag = DATA / "persistance-2.0.0"
+    if not flag.exists() or get_prop(xml, "PersistentPlayerProfiles") is None:
+        vals["PersistentPlayerProfiles"] = "true"
+    if get_prop(xml, "GameName") is None:
+        vals["GameName"] = "My Game"  # valeur par défaut du jeu : la partie existante est conservée
+    if vals:
+        xml = set_props(xml, vals)
+    try:
+        DATA.mkdir(parents=True, exist_ok=True)
+        flag.write_text(datetime.datetime.now().isoformat(), "utf-8")
+    except OSError:
+        pass
+    return xml, vals
+
+
+def before_stop():
+    """Lancé par systemd AVANT l'arrêt (ExecStop), quel que soit le moyen utilisé (panneau,
+    portail, extinction de la machine) : enregistre le monde et les personnages puis arrête
+    proprement le serveur. Sans cela, un arrêt brutal pouvait faire perdre le personnage."""
+    try:
+        telnet("saveworld", timeout=15)
+        time.sleep(4)
+        telnet("shutdown", timeout=10)
+        for _ in range(40):
+            time.sleep(2)
+            if not is_running():
+                break
+        return "Monde enregistré et serveur arrêté proprement"
+    except Exception as e:
+        return f"Enregistrement par telnet impossible : {e}"
+
+
 def prepare_start():
     """Lancé par systemd avant chaque démarrage (ExecStartPre) :
     - vérifie que serverconfig.xml est valide (sinon, reprend la dernière sauvegarde valide,
       pour que le serveur ne démarre pas avec les réglages par défaut « My Game Host ») ;
     - recopie la configuration dans le dossier du serveur (serverconfig.xml) ;
-    - régénère start.sh ;
-    - attend que le réseau soit prêt et vérifie steamclient.so (sinon « délai dépassé »)."""
+    - régénère start.sh."""
     cfg = config_file()
     msgs = []
-    wait_network()
-    for f in ensure_steamclient(fallback=[server_dir() / "steamclient.so"],
-                                targets=[server_dir() / "7DaysToDieServer_Data" / "Plugins" / "x86_64" / "steamclient.so"]):
-        msgs.append(f"steamclient.so installé : {f}")
     try:
         validate_xml(read_text(cfg))
     except ValueError as e:
@@ -811,6 +796,23 @@ def prepare_start():
             msgs.append(f"sauvegarde {name} reprise")
             break
     try:
+        xml, vals = ensure_persistence(read_text(cfg))
+        if vals:
+            backup_config()
+            cfg.write_text(xml, "utf-8")
+            msgs.append("réglages de persistance ajoutés : " + ", ".join(vals))
+    except (OSError, ValueError) as e:
+        msgs.append(f"persistance : {e}")
+    try:
+        ensure_steam(251570, server_dir(), [server_dir()])
+    except Exception:
+        pass
+    try:
+        lan_info()
+        snapshot_players()
+    except Exception:
+        pass
+    try:
         dst = server_dir() / "serverconfig.xml"
         if server_dir().is_dir() and cfg.resolve() != dst.resolve() and cfg.is_file():
             shutil.copy2(cfg, dst)
@@ -818,18 +820,6 @@ def prepare_start():
         msgs.append(f"copie dans le dossier du serveur impossible : {e}")
     write_start_script()
     return msgs
-
-
-def print_diag(n):
-    print(f"{PRODUCT} {VERSION} — connexion des joueurs")
-    print(f"  Adresse locale : {n['ipLocale'] or '?'}    serveur : {'en marche' if n['enMarche'] else 'arrêté'}")
-    for p in n["ports"]:
-        print(f"  {p['port']}/{p['proto']:<4} {'inconnu' if p['ouvert'] is None else 'à l’écoute' if p['ouvert'] else 'FERMÉ'}")
-    for m in n["problemes"]:
-        print("  ⚠ " + m)
-    if n["pret"]:
-        print("  ✔ Le serveur accepte les connexions. Si « délai dépassé » persiste en ligne : redirections de ports "
-              "de la box / du routeur, NAT loopback ou IP partagée (voir le guide).")
 
 
 def main():
@@ -843,11 +833,15 @@ def main():
     ap.add_argument("--set-prop", nargs=2, action="append", metavar=("NOM", "VALEUR"),
                     help="modifie une propriété du serverconfig.xml")
     ap.add_argument("--write-start", action="store_true", help="régénère start.sh")
-    ap.add_argument("--diagnostic", action="store_true", help="diagnostic de connexion des joueurs (« délai dépassé »)")
+    ap.add_argument("--before-stop", action="store_true",
+                    help="avant chaque arrêt : enregistre le monde (telnet saveworld) et arrête proprement")
     ap.add_argument("--prepare-start", action="store_true",
                     help="avant chaque démarrage : vérifie et recopie serverconfig.xml, régénère start.sh")
     a = ap.parse_args()
 
+    if a.before_stop:
+        print(before_stop())
+        return
     if a.prepare_start:
         for m in prepare_start():
             print(m)
@@ -857,9 +851,6 @@ def main():
     if a.set_prop:
         p = config_file()
         p.write_text(set_props(read_text(p), dict(a.set_prop)), "utf-8")
-        return
-    if a.diagnostic:
-        print_diag(net_diag())
         return
     if a.write_start:
         write_start_script()

@@ -86,10 +86,10 @@ Valeurs pour **20 joueurs par serveur** : ARK sur The Island, 7 Days to Die sur 
 
 ## 3. Créer la clé USB
 
-1. Récupérez `mcie-dedicated-server-vol-1-1.0.3-debian13-amd64.iso`. Il se trouve dans les **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-dedicated-server-vol-1-2.0.0-debian13-amd64.iso`. Il se trouve dans les **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez l'ISO sur une clé USB d'au moins 2 Go. **Le contenu de la clé est effacé.**
    - Sous Windows : **Rufus**, en mode **DD** quand il le demande. balenaEtcher et Ventoy conviennent aussi.
-   - Sous Linux : `sudo dd if=mcie-dedicated-server-vol-1-1.0.3-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-dedicated-server-vol-1-2.0.0-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez la machine sur la clé : touche F12, F11, F8 ou Échap selon la carte mère. L'ISO démarre en mode BIOS comme en UEFI.
 
 ## 4. Installation pas à pas
@@ -174,9 +174,9 @@ sudo sh install.sh --panels-only
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `telechargements/mcie-dedicated-server-vol-1-1.0.3-debian13.zip`) :
+**Sur une Debian 13 existante** (fichier `mcie-dedicated-server-vol-1-2.0.0-debian13.zip` de la Release) :
 ```bash
-unzip mcie-dedicated-server-vol-1-1.0.3-debian13.zip && cd mcie-dedicated-server-vol-1-1.0.3
+unzip mcie-dedicated-server-vol-1-2.0.0-debian13.zip && cd mcie-dedicated-server-vol-1-2.0.0
 sudo sh install.sh                                   # questions : serveurs, puis mot de passe
 sudo sh install.sh --servers ark,7d2d,gtarp --yes --start   # les trois, 20 joueurs chacun
 ```
@@ -187,7 +187,7 @@ Options : `--ark-players`, `--ark-map`, `--7d2d-players`, `--7d2d-world`, `--cro
 sudo apt-get install xorriso cpio gzip curl
 bash iso/construire-iso.sh debian-13.X.0-amd64-netinst.iso   # ou sans argument : téléchargement automatique
 ```
-GitHub construit aussi l'ISO à chaque étiquette `v*` et la joint à la Release. Pour publier : `publier/publier-github.bat` (Windows) ou `publier/publier-github.sh` (Linux). Voir `PUBLIER.md`.
+GitHub construit aussi l'ISO à chaque étiquette `v*` et la joint à la Release. Pour publier : `publier/publier-github.bat` (Windows) ou `publier/publier-github.sh` (Linux). Mode d'emploi : `publier/LISEZ-MOI.md`.
 
 ## 10. Emplacements et commandes utiles
 
@@ -215,8 +215,8 @@ Pour changer le mot de passe du panneau d'un serveur, suivez la commande indiqu�
 |---|---|
 | Un serveur s'arrête tout seul ou le système ralentit | La mémoire est pleine. Regardez le portail : arrêtez un serveur, baissez le nombre de joueurs ou ajoutez de la RAM. Le calculateur indique ce qu'il faut. |
 | Un serveur n'apparaît pas dans la liste du jeu | Vérifiez la redirection de ses ports (section 7) et attendez quelques minutes. ARK met de 2 à 5 minutes à démarrer. |
-| Le nom ou le nombre de joueurs n'est pas celui du panneau | Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un réglage enregistré pendant que le serveur tourne est appliqué au prochain démarrage. Depuis la version 1.0.3, il est toujours réappliqué : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de commande, et le titre de la liste FiveM suit le nom du serveur. |
-| ARK apparaît deux fois dans la liste LAN | Mettez à jour en 1.0.2, puis redémarrez ARK : l'adresse d'écoute est maintenant fixée. |
+| Le nom ou le nombre de joueurs n'est pas celui du panneau | Utilisez « Enregistrer et redémarrer » dans le panneau du jeu. Un réglage enregistré pendant que le serveur tourne est appliqué au prochain démarrage. Depuis la version 2.0.0, il est toujours réappliqué : ARK reçoit aussi le nom et le nombre de joueurs sur la ligne de commande, et le titre de la liste FiveM suit le nom du serveur. |
+| ARK apparaît deux fois dans la liste LAN | Mettez à jour en 2.0.0, puis redémarrez ARK : l'adresse d'écoute est maintenant fixée. |
 | L'installation d'un serveur a échoué | Les autres serveurs sont installés quand même. Consultez `/var/log/mcie-ds-install.log`, puis relancez `sudo sh /opt/mcie-ds-installer/install.sh --servers <nom>`. |
 | Portail injoignable | `sudo systemctl status mcie-ds-portail`. Vérifiez que vous êtes sur le réseau local et que vous utilisez le port 6090. |
 | GTA RP : « license key » | Saisissez la clé dans le panneau 7090, onglet Serveur. |
@@ -226,9 +226,15 @@ Pour changer le mot de passe du panneau d'un serveur, suivez la commande indiqu�
 
 ARK: Survival Evolved est une marque de Studio Wildcard. 7 Days to Die est une marque de The Fun Pimps. GTA V est une marque de Rockstar Games et FiveM appartient à Cfx.re. Ce projet communautaire n'est ni affilié à ces sociétés ni approuvé par elles. Les serveurs sont téléchargés depuis leurs sources officielles (SteamCMD et Cfx.re).
 
-## 12. « Délai dépassé » en se connectant en ligne
+### Réglages, personnages, réseau local, Steam et clavier (version 2.0.0)
 
-**Commencez par le diagnostic du jeu concerné.** Chaque panneau a une zone *Tableau de bord › Connexion des joueurs*. En console, tapez `sudo mcie-diagnostic-ark`, `sudo mcie-diagnostic-7d2d` ou `sudo mcie-diagnostic-gtarp`. Le diagnostic montre si les ports du jeu sont réellement à l'écoute et relève les erreurs connues (Steam, Epic, clé FiveM, serveur FiveM non lancé dans txAdmin). Si le port est fermé, ou si une erreur est signalée, le problème est sur le serveur : les redirections de la box n'y changeront rien. Depuis la version 1.0.3, chaque serveur attend le réseau avant de démarrer, ce qui corrige la cause la plus fréquente après un redémarrage de la machine.
+- **Réglages remis par défaut au redémarrage ?** Corrigé dans les trois panneaux : ce que vous enregistrez est réappliqué avant chaque démarrage, même quand le serveur est redémarré depuis le portail ou après une extinction de la machine. Faites vos réglages **dans les panneaux** (9090, 8090, 7090).
+- **Nouveau personnage à chaque partie ?** Avant chaque arrêt, ARK (RCON), 7 Days to Die (telnet) et FiveM (déconnexion propre des joueurs) enregistrent maintenant le monde et les personnages. Ne changez pas la carte, le nom de partie ou le monde d'un serveur déjà utilisé. Copies de sécurité automatiques : `/var/lib/mcie-ark/sauvegardes-monde` et `/var/lib/mcie-7d2d/sauvegardes-personnages`.
+- **Message Steam au démarrage :** corrigé automatiquement (fichier `steam_appid.txt` et lien `~/.steam/sdk64/steamclient.so` pour ARK et 7 Days to Die, `set steam_webApiKey none` pour FiveM).
+- **Réseau local :** la section « Diagnostic réseau » du portail affiche l'adresse locale, les ports réellement utilisés et, pour chaque jeu, comment se connecter en LAN. Les mêmes informations sont dans le tableau de bord de chaque panneau.
+- **Clavier :** le service `mcie-clavier` réapplique la disposition choisie à chaque démarrage. Pour la changer : `sudo dpkg-reconfigure keyboard-configuration` puis `sudo systemctl restart mcie-clavier`. Les touches **dans les jeux** sont enregistrées sur le PC de chaque joueur.
+
+## 12. « Délai dépassé » en se connectant en ligne
 
 Le portail (port 6090) a une zone **Diagnostic réseau**. Elle indique l'adresse locale du serveur, son adresse publique, et si les ports de chaque jeu sont **à l'écoute**. Si les ports sont à l'écoute mais que la connexion échoue, le serveur fonctionne : le blocage vient du réseau.
 

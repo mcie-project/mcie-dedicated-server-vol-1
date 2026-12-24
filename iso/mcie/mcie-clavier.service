@@ -1,0 +1,14 @@
+[Unit]
+Description=MCIE - disposition du clavier (identique à chaque démarrage)
+After=keyboard-setup.service console-setup.service systemd-vconsole-setup.service
+Before=getty@tty1.service mcie-firstboot.service
+DefaultDependencies=no
+ConditionPathExists=/etc/default/keyboard
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mcie-clavier
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target multi-user.target

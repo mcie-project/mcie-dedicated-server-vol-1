@@ -487,7 +487,7 @@ function launchHtml(){
     ${r('Port de requête Steam (UDP)','Pour apparaître dans la liste des serveurs.',inp('queryPort','number'))}
     ${r('RCON activé','Nécessaire pour la console et l\'arrêt propre (sauvegarde avant arrêt).',chk('rcon'))}
     ${r('Port RCON (TCP)','Ne l\'ouvrez pas sur Internet.',inp('rconPort','number'))}
-    ${r('Adresse IP d\'écoute','Optionnel, si le serveur a plusieurs adresses.',inp('multihome','text','toutes'))}</div>
+    ${r('Adresse IP d\'écoute','Laissez vide : le serveur apparaît alors dans l\'onglet réseau local (LAN) du jeu. À remplir seulement si la machine a plusieurs adresses.',inp('multihome','text','toutes (conseillé)'))}</div>
   <div class="group"><h2>Options</h2>
     ${r('Sans BattlEye','Recommandé pour un serveur privé.',chk('noBattlEye'))}
     ${r('Cross-play PC Steam + Epic','Autorise les joueurs PC Epic Games en plus de Steam (désactivez les mods). Xbox, PlayStation et Switch ne peuvent pas rejoindre un serveur ARK: Survival Evolved sous Linux.',chk('crossplay'))}
@@ -499,7 +499,7 @@ function launchHtml(){
     ${r('Identifiant du cluster','Le même sur chaque serveur du cluster.',inp('clusterId','text','ex. mciecluster'))}
     ${r('Dossier partagé du cluster','Dossier commun à tous les serveurs du cluster.',inp('clusterDir','text','/home/ark/cluster'))}
     ${r('Transferts sans filtrage','-NoTransferFromFiltering',chk('noTransferFromFiltering'))}</div>
-  <div class="group"><h2>Commande générée</h2><div class="row wide"><pre class="log" id="cmdPreview"></pre><p class="hint">Au démarrage, le panneau ajoute automatiquement le nom du serveur (SessionName), le nombre de joueurs (MaxPlayers) et l'adresse d'écoute de la machine (MultiHome) : ils sont donc toujours appliqués.</p></div>
+  <div class="group"><h2>Commande générée</h2><div class="row wide"><pre class="log" id="cmdPreview"></pre><p class="hint">Au démarrage, le panneau réapplique vos réglages et ajoute le nom du serveur (SessionName) et le nombre de joueurs (MaxPlayers) à la commande : ils sont toujours appliqués, même après un redémarrage.</p></div>
     <div class="row wide"><div class="help" id="portsHelp"></div></div>
     ${online?`<div class="row wide"><div class="btns"><button class="primary" onclick="saveLaunch(false)">Enregistrer le lancement</button><button onclick="saveLaunch(true)">Enregistrer et redémarrer</button></div></div>`:''}</div>`;
 }
@@ -618,8 +618,8 @@ function dashboardHtml(){
     <div class="card"><h3>Processeur</h3><div class="big" id="dCpu">…</div><div class="small">2 cœurs suffisent, 4 conseillés. ARK privilégie la fréquence d'un cœur.</div></div>
   </div>
   <div class="group"><h2>Maintenance</h2><div class="row"><div><div class="lbl">Mettre à jour ARK</div><div class="help">Télécharge la dernière version via SteamCMD (serveur arrêté). Suivez l'avancement dans « Journaux ».</div></div><div class="ctrl"><button onclick="srv('update')">⬇ Mettre à jour</button></div></div>
-  <div class="row"><div><div class="lbl">Connexion des joueurs</div><div class="help" id="dNet">…</div></div><div></div></div>
-  <div class="row"><div><div class="lbl">Dossiers</div><div class="help mono" id="dPaths"></div></div><div></div></div></div>`:''}
+  <div class="row"><div><div class="lbl">Dossiers</div><div class="help mono" id="dPaths"></div></div><div></div></div>
+  <div class="row"><div><div class="lbl">Réseau local (LAN)</div><div class="help" id="dLan">…</div></div><div></div></div></div>`:''}
   <div class="group"><h2>Calculateur de mémoire (RAM)</h2>
     <div class="calc">
       <div><label>Carte</label><select id="cMap">${MAPS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select></div>
@@ -653,13 +653,6 @@ document.addEventListener('input',e=>{if(['cMap','cPlayers','cMods'].includes(e.
 document.addEventListener('change',e=>{if(e.target.id==='cMap'){e.target.dataset.user='1';updateCalc();}});
 
 const STATES={active:['En marche','ok'],activating:['Démarrage…','warn'],deactivating:['Arrêt…','warn'],inactive:['Arrêté','bad'],failed:['En échec','bad'],unknown:['Inconnu','warn']};
-function netHtml(n){
-  if(!n) return '';
-  const pills=(n.ports||[]).map(p=>{const c=p.ouvert===null?'var(--warn)':p.ouvert?'var(--ok)':'var(--bad)';return `<span style="display:inline-block;margin:2px 6px 2px 0;padding:1px 8px;border-radius:10px;border:1px solid ${c};color:${c}">${p.port}/${p.proto} ${p.ouvert===null?'inconnu':p.ouvert?'à l\'écoute':'fermé'}</span>`;}).join('');
-  const pb=(n.problemes||[]).map(m=>`<div style="color:var(--warn)">⚠ ${esc(m)}</div>`).join('');
-  const ok=n.pret?`<div style="color:var(--ok)">✔ Le serveur accepte les connexions sur ${esc(n.ipLocale||'?')}. Si « délai dépassé » persiste en ligne, le blocage vient des redirections de ports de la box ou du routeur (voir le guide).</div>`:'';
-  return `Adresse locale : <b>${esc(n.ipLocale||'?')}</b><br>${pills}${ok}${pb}`;
-}
 async function refreshStatus(){
   if(!online) return;
   try{
@@ -676,8 +669,8 @@ async function refreshStatus(){
         $('#dRamTxt').textContent=(s.arkMemory?`ARK utilise ${(s.arkMemory/GB).toFixed(1)} Go. `:'')+(s.swapTotal?`Swap : ${(s.swapTotal/GB).toFixed(1)} Go.`:'Pas de swap.');}
       if(s.diskTotal){const used=s.diskTotal-s.diskFree;$('#dDisk').textContent=`${(s.diskFree/GB).toFixed(0)} Go libres`;const pc=used/s.diskTotal*100;const b=$('#dDiskBar');b.style.width=pc+'%';b.style.background=pc>90?'var(--bad)':pc>80?'var(--warn)':'var(--ok)';}
       $('#dCpu').textContent=`${s.cpus||'?'} cœur(s)`+(s.load!==undefined?` · charge ${s.load.toFixed(2)}`:'');
+      if(status.lan&&$('#dLan')){const L=status.lan,P=L.ports||[];$('#dLan').innerHTML=`Adresse locale du serveur : <b class="mono">${esc(L.ip||'?')}</b><br>Dans ARK : onglet <b>LAN</b> de la liste des serveurs (cochez « Afficher les serveurs vides »), ou console du jeu (touche Tab) : <span class="mono">open ${esc(L.ip||'IP')}:${P[0]?P[0].port:7777}</span><br>Ports : ${P.map(p=>p.port+'/'+p.proto.toUpperCase()+' ('+esc(p.role)+')').join(' · ')}`;}
       $('#dPaths').innerHTML=`Serveur : ${esc(status.arkDir)}<br>Configuration : ${esc(status.configDir)}`;
-      if($('#dNet')) $('#dNet').innerHTML=netHtml(status.net);
       updateCalc();
     }
   }catch(e){ $('#srvPill').textContent='Panneau injoignable'; $('#srvPill').className='pill bad'; }
@@ -700,7 +693,7 @@ async function load(){
   }catch(e){
     online=false;
     $('#srvPill').textContent='Mode hors ligne'; $('#srvPill').className='pill';
-    $('#verInfo').textContent='MCIE ARK Server Manager 1.0.6 — hors ligne';
+    $('#verInfo').textContent='MCIE ARK Server Manager 2.0.0 — hors ligne';
     if(location.protocol.startsWith('http')) toast('Impossible de joindre l\'API : '+e.message,'err');
   }
   render(); setDirty(false); refreshStatus();
