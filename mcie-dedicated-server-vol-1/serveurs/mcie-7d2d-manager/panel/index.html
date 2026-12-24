@@ -619,7 +619,7 @@ async function load(){
     try{mods=(await api('/api/mods')).mods;}catch(e){}
   }catch(e){
     online=false; $('#srvPill').textContent='Mode hors ligne'; $('#srvPill').className='pill';
-    $('#verInfo').textContent='MCIE 7D2D Manager 2.0.0 — hors ligne';
+    $('#verInfo').textContent='MCIE 7D2D Manager 2.0.1 — hors ligne';
     if(location.protocol.startsWith('http')&&!(e instanceof SyntaxError)) toast('API injoignable : '+e.message,'err');
   }
   render(); setDirty(false); refreshStatus();

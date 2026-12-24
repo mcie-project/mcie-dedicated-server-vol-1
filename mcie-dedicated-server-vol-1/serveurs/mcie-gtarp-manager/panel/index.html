@@ -464,7 +464,7 @@ async function load(){
   try{status=await api('/api/status');online=true;
     const c=await api('/api/config');parseCfg(c.cfg);$('#hdrSub').textContent=c.path?'· '+c.path:'';
   }catch(e){online=false;$('#srvPill').textContent='Mode hors ligne';$('#srvPill').className='pill';
-    $('#verInfo').textContent='MCIE GTA RP Manager 2.0.0 — hors ligne';
+    $('#verInfo').textContent='MCIE GTA RP Manager 2.0.1 — hors ligne';
     parseCfg('# server.cfg — importez votre fichier\nendpoint_add_tcp "0.0.0.0:30120"\nendpoint_add_udp "0.0.0.0:30120"\nsv_hostname "MCIE GTA RP"\nsv_maxclients 15\nset onesync on\nsets locale "fr-FR"\n');
     if(location.protocol.startsWith('http'))toast('API injoignable : '+e.message,'err');}
   render();setDirty(false);refreshStatus();

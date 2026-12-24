@@ -1,4 +1,4 @@
-# MCIE Dedicated Server Volume 1 2.0.0 — la solution
+# MCIE Dedicated Server Volume 1 2.0.1 — la solution
 
 Installation ou mise à jour sur une Debian 13 existante :
 ```

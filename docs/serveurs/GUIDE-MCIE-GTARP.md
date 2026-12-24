@@ -98,7 +98,7 @@ FiveM exige une **clé de licence de serveur** :
 
 ## 5. Créer la clé USB et installer
 
-1. Récupérez `mcie-gtarp-manager-2.0.0-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
+1. Récupérez `mcie-gtarp-manager-2.0.1-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 10).
 2. Copiez-le sur une clé USB de 2 Go ou plus avec **Rufus** (mode **DD**), balenaEtcher, Ventoy ou `dd`. **Le contenu de la clé sera effacé.**
 3. Démarrez le serveur sur la clé (F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 4. Choisissez « Installer MCIE GTA RP Manager (graphique) ». Langue et fuseau horaire sont préréglés en français. Clavier : pendant l'installation, la disposition du clavier est demandée avec **Français (AZERTY)** déjà sélectionné : appuyez sur Entrée pour garder l'AZERTY, ou choisissez la disposition du clavier de votre ordinateur (Belge, Suisse romande, Canadien français, QWERTY…). Ce choix est appliqué au système installé, et l'assistant du premier démarrage le vérifie avant de demander les mots de passe (test et changement possibles). Le nom de machine proposé est `mcie-gtarp`.
@@ -170,9 +170,9 @@ Donnez une **adresse IP fixe** au serveur (bail DHCP réservé). Si un routeur s
 
 ## 10. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `mcie-gtarp-manager-2.0.0-debian13.zip` de la Release) :
+**Sur une Debian 13 existante** (fichier `mcie-gtarp-manager-2.0.1-debian13.zip` de la Release) :
 ```bash
-unzip mcie-gtarp-manager-2.0.0-debian13.zip && cd mcie-gtarp-manager-2.0.0
+unzip mcie-gtarp-manager-2.0.1-debian13.zip && cd mcie-gtarp-manager-2.0.1
 sudo sh install.sh --with-server --players 15 --framework esx --start
 # ajoutez --license cfxk_… pour préremplir la clé dans txAdmin
 ```
@@ -214,9 +214,9 @@ sudo -u fivem MCIE_GTARP_CONF=/etc/mcie-gtarp/panel.json MCIE_GTARP_DATA=/var/li
 | Erreurs de base de données au démarrage | Onglet Base de données : vérifiez les identifiants. Ils doivent correspondre à `mysql_connection_string` dans l'onglet Serveur. |
 | Le serveur rame | Vérifiez la RAM dans le tableau de bord et le calculateur. Retirez les scripts inutiles et préférez un processeur rapide. |
 
-### Réglages, personnages, réseau local et clavier (version 2.0.0)
+### Réglages, personnages, réseau local et clavier (version 2.0.1)
 
-- **Réglages perdus au redémarrage ?** Depuis la 2.0.0, ce que vous enregistrez dans le panneau est réappliqué dans `server.cfg` avant chaque démarrage. Faites donc vos changements **dans le panneau** : une modification faite ailleurs (éditeur de txAdmin) sur une ligne déjà réglée dans le panneau est remplacée par la valeur du panneau.
+- **Réglages perdus au redémarrage ?** Depuis la 2.0.1, ce que vous enregistrez dans le panneau est réappliqué dans `server.cfg` avant chaque démarrage. Faites donc vos changements **dans le panneau** : une modification faite ailleurs (éditeur de txAdmin) sur une ligne déjà réglée dans le panneau est remplacée par la valeur du panneau.
 - **Un nouveau personnage à chaque partie ?** Avant chaque arrêt, les joueurs sont déconnectés proprement pour que ESX ou QBCore enregistrent leur personnage dans MariaDB. Arrêtez et redémarrez toujours par le panneau, le portail ou txAdmin (jamais en coupant la machine). Gardez des sauvegardes de la base (onglet Base de données).
 - **Réseau local :** dans FiveM, touche **F8** puis `connect IP_DU_SERVEUR:30120` (l'adresse exacte est affichée dans le tableau de bord, ligne « Réseau local (LAN) »).
 - **Clavier en QWERTY après un redémarrage ?** Le service `mcie-clavier` réapplique la disposition choisie à chaque démarrage. Pour la changer : `sudo dpkg-reconfigure keyboard-configuration` puis `sudo systemctl restart mcie-clavier`. Les touches **dans le jeu** (F1, F2, M…) sont définies par les scripts RP et enregistrées sur le PC de chaque joueur (FiveM › Paramètres › Raccourcis).

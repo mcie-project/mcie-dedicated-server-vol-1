@@ -97,10 +97,10 @@ Pour réunir PC, Xbox et PS5, il faut le remaster **ARK: Survival Ascended** (le
 
 ## 4. Créer la clé USB
 
-1. Récupérez `mcie-ark-server-manager-2.0.0-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
+1. Récupérez `mcie-ark-server-manager-2.0.1-debian13-amd64.iso`. Il se trouve dans la page **Releases** du dépôt GitHub, ou vous pouvez le construire vous-même (section 9).
 2. Copiez-le sur une clé USB de 2 Go ou plus. **Le contenu de la clé sera effacé.**
    - Sous Windows : [Rufus](https://rufus.ie), en mode **DD** si Rufus le demande, ou balenaEtcher.
-   - Sous Linux : `sudo dd if=mcie-ark-server-manager-2.0.0-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+   - Sous Linux : `sudo dd if=mcie-ark-server-manager-2.0.1-debian13-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 3. Démarrez le serveur sur la clé (touche F12, F11, F8 ou Échap selon la carte mère). L'ISO démarre en BIOS comme en UEFI.
 
 ---
@@ -182,9 +182,9 @@ Pour rejoindre le serveur depuis le jeu : *Rejoindre ARK* → filtre *Non offici
 
 ## 9. Installer sans l'ISO / construire l'ISO
 
-**Sur une Debian 13 existante** (fichier `mcie-ark-server-manager-2.0.0-debian13.zip` de la Release) :
+**Sur une Debian 13 existante** (fichier `mcie-ark-server-manager-2.0.1-debian13.zip` de la Release) :
 ```bash
-unzip mcie-ark-server-manager-2.0.0-debian13.zip && cd mcie-ark-server-manager-2.0.0
+unzip mcie-ark-server-manager-2.0.1-debian13.zip && cd mcie-ark-server-manager-2.0.1
 sudo sh install.sh --with-ark --players 30 --map TheIsland --start
 ```
 Relancer `sudo sh install.sh` plus tard **met à jour** le panneau. La configuration, les mots de passe et les sauvegardes sont conservés.
@@ -228,9 +228,9 @@ sudo -u ark MCIE_ARK_CONF=/etc/mcie-ark/panel.json MCIE_ARK_DATA=/var/lib/mcie-a
 | Les joueurs Epic ne voient pas le serveur | Activez « Cross-play PC Steam + Epic » et retirez tous les mods. |
 | Mise à jour d'ARK | Bouton « Mettre à jour » du tableau de bord, serveur arrêté. Le suivi se fait dans l'onglet Journaux. |
 
-### Réglages, personnages, réseau local et clavier (version 2.0.0)
+### Réglages, personnages, réseau local et clavier (version 2.0.1)
 
-- **Les réglages reviennent aux valeurs par défaut ?** Depuis la 2.0.0, ce que vous enregistrez dans le panneau est gardé dans une copie de référence (`/var/lib/mcie-ark/config`) et réappliqué avant chaque démarrage. Modifiez donc les réglages **dans le panneau** (onglets ou « Fichiers INI »), pas directement dans les fichiers du serveur.
+- **Les réglages reviennent aux valeurs par défaut ?** Depuis la 2.0.1, ce que vous enregistrez dans le panneau est gardé dans une copie de référence (`/var/lib/mcie-ark/config`) et réappliqué avant chaque démarrage. Modifiez donc les réglages **dans le panneau** (onglets ou « Fichiers INI »), pas directement dans les fichiers du serveur.
 - **Un nouveau personnage à chaque partie ?** Le monde et les personnages sont maintenant enregistrés avant chaque arrêt (RCON `saveworld`). Le RCON doit rester activé (onglet Lancement) avec un mot de passe admin. Ne changez pas la carte ni le « Dossier de sauvegarde » : ce serait une autre partie. Copies de sécurité : `/var/lib/mcie-ark/sauvegardes-monde`.
 - **Serveur absent de l'onglet LAN ?** Laissez « Adresse IP d'écoute » vide (onglet Lancement), cochez « Afficher les serveurs vides » dans ARK, ou ouvrez la console (Tab) et tapez `open IP_DU_SERVEUR:7777`. L'adresse exacte est affichée dans le tableau de bord, ligne « Réseau local (LAN) ».
 - **Clavier en QWERTY après un redémarrage ?** Le service `mcie-clavier` réapplique la disposition choisie à chaque démarrage. Pour la changer : `sudo dpkg-reconfigure keyboard-configuration` puis `sudo systemctl restart mcie-clavier`. Les touches **dans le jeu** sont enregistrées sur le PC de chaque joueur, pas sur le serveur.
@@ -240,7 +240,7 @@ sudo -u ark MCIE_ARK_CONF=/etc/mcie-ark/panel.json MCIE_ARK_DATA=/var/lib/mcie-a
 
 **Le nom ou le nombre de joueurs n'est pas celui du panneau.** Utilisez **« Enregistrer et redémarrer »**. Si vous cliquez seulement sur « Enregistrer » pendant que le serveur tourne, les réglages sont appliqués au **prochain démarrage**. Depuis la version de décembre 2026, le panneau les réapplique automatiquement juste avant chaque démarrage, et passe le nom (SessionName) et le nombre de joueurs (MaxPlayers) sur la ligne de commande, car ARK réécrit ses fichiers en s'arrêtant.
 
-**Le serveur n'apparaît pas ou apparaît deux fois dans la liste LAN.** Depuis la 2.0.0, l'adresse d'écoute n'est plus imposée : laissez « Adresse IP d'écoute » vide dans l'onglet Lancement pour que le serveur soit visible dans l'onglet LAN. Seulement si la machine a plusieurs cartes réseau et que le serveur apparaît en double, indiquez-y l'adresse locale affichée dans le tableau de bord, puis redémarrez.
+**Le serveur n'apparaît pas ou apparaît deux fois dans la liste LAN.** Depuis la 2.0.1, l'adresse d'écoute n'est plus imposée : laissez « Adresse IP d'écoute » vide dans l'onglet Lancement pour que le serveur soit visible dans l'onglet LAN. Seulement si la machine a plusieurs cartes réseau et que le serveur apparaît en double, indiquez-y l'adresse locale affichée dans le tableau de bord, puis redémarrez.
 
 **« Délai dépassé » en se connectant en ligne.** Dans presque tous les cas, le problème vient du réseau, pas du serveur :
 

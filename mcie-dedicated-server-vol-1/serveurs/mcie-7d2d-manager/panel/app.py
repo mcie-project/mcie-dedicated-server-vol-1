@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 PRODUCT = "MCIE 7D2D Manager"
 APPID = "294420"
 BASE = Path(__file__).resolve().parent
@@ -742,7 +742,7 @@ def ensure_persistence(xml):
     vals = {}
     if not get_prop(xml, "UserDataFolder"):
         vals["UserDataFolder"] = CONF["user_data"]
-    flag = DATA / "persistance-2.0.0"
+    flag = DATA / "persistance-2.0.1"
     if not flag.exists() or get_prop(xml, "PersistentPlayerProfiles") is None:
         vals["PersistentPlayerProfiles"] = "true"
     if get_prop(xml, "GameName") is None:

@@ -1,6 +1,6 @@
 <p align="center"><img src="artwork/wallpaper-1920x1080.png" alt="MCIE Dedicated Server Volume 1" width="100%"></p>
 
-# MCIE Dedicated Server Volume 1 2.0.0 pour Debian 13
+# MCIE Dedicated Server Volume 1 2.0.1 pour Debian 13
 
 Serveur dédié **ARK: Survival Evolved**, **7 Days to Die** et **GTA RP** (FiveM) — trois serveurs indépendants sur une seule machine, 20 joueurs chacun pour Debian 13 « trixie » : ISO d'installation prête à l'emploi, assistant du premier démarrage et **portail** `http://IP:6090` (puis les panneaux 9090, 8090, 7090) en français (utilisateur `admin`).
 
@@ -12,10 +12,10 @@ Tout est dans les **[Releases](https://github.com/mcie-project/mcie-dedicated-se
 
 | Fichier | Pour |
 |---|---|
-| `mcie-dedicated-server-vol-1-2.0.0-debian13-amd64.iso` | installer une machine neuve (clé USB : Rufus en mode DD, Ventoy ou `dd`) |
-| `mcie-dedicated-server-vol-1-2.0.0-debian13.zip` | installer sur une Debian 13 existante |
-| `mcie-dedicated-server-vol-1-2.0.0-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
-| `mcie-dedicated-server-vol-1-iso-kit-2.0.0-debian13.zip` | construire l'ISO soi-même |
+| `mcie-dedicated-server-vol-1-2.0.1-debian13-amd64.iso` | installer une machine neuve (clé USB : Rufus en mode DD, Ventoy ou `dd`) |
+| `mcie-dedicated-server-vol-1-2.0.1-debian13.zip` | installer sur une Debian 13 existante |
+| `mcie-dedicated-server-vol-1-2.0.1-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
+| `mcie-dedicated-server-vol-1-iso-kit-2.0.1-debian13.zip` | construire l'ISO soi-même |
 
 ## Installer
 
@@ -23,7 +23,7 @@ Tout est dans les **[Releases](https://github.com/mcie-project/mcie-dedicated-se
 
 **Sur une Debian 13 existante :**
 ```
-unzip mcie-dedicated-server-vol-1-2.0.0-debian13.zip && cd mcie-dedicated-server-vol-1-2.0.0
+unzip mcie-dedicated-server-vol-1-2.0.1-debian13.zip && cd mcie-dedicated-server-vol-1-2.0.1
 sudo sh install.sh --servers ark,7d2d,gtarp --start
 ```
 Relancer `sudo sh install.sh` d'une nouvelle version **met à jour** l'installation (réglages, mots de passe, mondes et personnages conservés).
@@ -37,7 +37,13 @@ Relancer `sudo sh install.sh` d'une nouvelle version **met à jour** l'installat
 
 ## Correctifs
 
-Tous les correctifs depuis la première version (le plus récent en premier). Les anciennes versions restent téléchargeables dans les [Releases](https://github.com/mcie-project/mcie-dedicated-server-vol-1/releases).
+Tous les correctifs depuis la première version (le plus récent en premier). Les anciennes versions restent téléchargeables dans les [Releases](https://github.com/mcie-project/mcie-dedicated-server-vol-1/releases) ; pour ajouter l'ISO à une ancienne version : onglet **Actions › Release › Run workflow**, version voulue (ex. `v1.0.7`).
+
+### Version 2.0.1
+- Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.
+- ISO des anciennes versions : Actions › Release › Run workflow, avec la version voulue (ex. v1.0.7), fabrique l'ISO de n'importe quelle version et l'ajoute à sa Release. Sans version indiquée : la plus récente.
+- Fabrication de l'ISO plus fiable : téléchargement de la netinst Debian 13 avec deux adresses et des reprises, envoi de l'ISO avec trois essais ; en cas d'échec, la Release l'indique avec la marche à suivre.
+- Serveurs inclus : MCIE ARK Server Manager 2.0.1, MCIE 7D2D Manager 2.0.1, MCIE GTA RP Manager 2.0.1.
 
 ### Version 2.0.0
 - Dépôt simplifié : moins de fichiers (README unique, plus de doublons .txt ni de zips dans le dépôt) ; la documentation HTML/PDF, les zips et l'ISO sont fabriqués par GitHub Actions (workflow unique « Release ») et joints à la Release. Les anciennes versions restent disponibles : historique, étiquettes v1.x et Releases conservés.
@@ -73,6 +79,11 @@ Tous les correctifs depuis la première version (le plus récent en premier). Le
 - Guide d'installation et d'utilisation (Markdown, HTML, PDF) avec la configuration minimum pour 20 joueurs par serveur, seul, à deux ou à trois ; guides des trois serveurs.
 
 <details><summary><b>Correctifs du serveur MCIE ARK Server Manager</b> (inclus dans le Volume 1)</summary>
+
+#### Version 2.0.1
+- Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.
+- ISO des anciennes versions : Actions › Release › Run workflow, avec la version voulue (ex. v1.0.7), fabrique l'ISO de n'importe quelle version et l'ajoute à sa Release. Sans version indiquée : la plus récente.
+- Fabrication de l'ISO plus fiable : téléchargement de la netinst Debian 13 avec deux adresses et des reprises, envoi de l'ISO avec trois essais ; en cas d'échec, la Release l'indique avec la marche à suivre.
 
 #### Version 2.0.0
 - Dépôt simplifié : moins de fichiers (README unique, plus de doublons .txt ni de zips dans le dépôt) ; la documentation HTML/PDF, les zips et l'ISO sont fabriqués par GitHub Actions (workflow unique « Release ») et joints à la Release. Les anciennes versions restent disponibles : historique, étiquettes v1.x et Releases conservés.
@@ -122,6 +133,11 @@ Tous les correctifs depuis la première version (le plus récent en premier). Le
 
 <details><summary><b>Correctifs du serveur MCIE 7D2D Manager</b> (inclus dans le Volume 1)</summary>
 
+#### Version 2.0.1
+- Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.
+- ISO des anciennes versions : Actions › Release › Run workflow, avec la version voulue (ex. v1.0.7), fabrique l'ISO de n'importe quelle version et l'ajoute à sa Release. Sans version indiquée : la plus récente.
+- Fabrication de l'ISO plus fiable : téléchargement de la netinst Debian 13 avec deux adresses et des reprises, envoi de l'ISO avec trois essais ; en cas d'échec, la Release l'indique avec la marche à suivre.
+
 #### Version 2.0.0
 - Dépôt simplifié : moins de fichiers (README unique, plus de doublons .txt ni de zips dans le dépôt) ; la documentation HTML/PDF, les zips et l'ISO sont fabriqués par GitHub Actions (workflow unique « Release ») et joints à la Release. Les anciennes versions restent disponibles : historique, étiquettes v1.x et Releases conservés.
 - Publication corrigée : un seul script publier-github.bat / .sh pour les quatre projets ; chaque zip est publié dans SON dépôt, reconnu d'après le contenu du zip (avant, des scripts de même nom pouvaient se remplacer dans Téléchargements et tout envoyer vers ARK Server Manager). Le script rétablit l'historique des anciennes versions s'il avait été retiré. Fichier .bat avec fins de ligne Windows (CRLF).
@@ -169,6 +185,11 @@ Tous les correctifs depuis la première version (le plus récent en premier). Le
 </details>
 
 <details><summary><b>Correctifs du serveur MCIE GTA RP Manager</b> (inclus dans le Volume 1)</summary>
+
+#### Version 2.0.1
+- Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.
+- ISO des anciennes versions : Actions › Release › Run workflow, avec la version voulue (ex. v1.0.7), fabrique l'ISO de n'importe quelle version et l'ajoute à sa Release. Sans version indiquée : la plus récente.
+- Fabrication de l'ISO plus fiable : téléchargement de la netinst Debian 13 avec deux adresses et des reprises, envoi de l'ISO avec trois essais ; en cas d'échec, la Release l'indique avec la marche à suivre.
 
 #### Version 2.0.0
 - Dépôt simplifié : moins de fichiers (README unique, plus de doublons .txt ni de zips dans le dépôt) ; la documentation HTML/PDF, les zips et l'ISO sont fabriqués par GitHub Actions (workflow unique « Release ») et joints à la Release. Les anciennes versions restent disponibles : historique, étiquettes v1.x et Releases conservés.

@@ -1,57 +1,84 @@
-# MCIE Dedicated Server Volume 1 — à chaque étiquette v* (ou à la demande) : construit la documentation, les zips et l'ISO,
-# puis crée la Release GitHub avec tous les fichiers.
+# MCIE Dedicated Server Volume 1 — fabrication de la Release : à chaque étiquette v*, ou à la main (Actions › Release › Run workflow)
+# pour (re)fabriquer l'ISO de n'importe quelle version, y compris les anciennes (ex. v1.0.7).
+# 1. la Release est créée tout de suite (texte + zips) ; 2. l'ISO est fabriquée puis ajoutée à la Release.
+# Si l'ISO échoue, la Release l'indique et il suffit de relancer le workflow.
 name: Release
 on:
-  workflow_dispatch:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      etiquette:
+        description: "Version à (re)fabriquer, ex. v2.0.1 ou v1.0.7 (vide = la plus récente)"
+        required: false
+        default: ""
 permissions:
   contents: write
+concurrency:
+  group: release-${{ github.event.inputs.etiquette || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NOM: "MCIE Dedicated Server Volume 1"
+      APP: "mcie-dedicated-server-vol-1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version à fabriquer
+        run: |
+          git fetch -q --tags --force
+          TAG="${{ github.event.inputs.etiquette }}"
+          [ -n "$TAG" ] || { [ "${GITHUB_REF_TYPE}" = tag ] && TAG="${GITHUB_REF_NAME}"; }
+          [ -n "$TAG" ] || TAG=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "Étiquette $TAG introuvable"; exit 1; }
+          git checkout -q "refs/tags/$TAG"
+          DERNIERE=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          NOTES=docs/RELEASE.md; [ -f "$NOTES" ] || NOTES="RELEASE-$TAG.md"; [ -f "$NOTES" ] || { printf '%s %s pour Debian 13\n' "$NOM" "$TAG" > /tmp/notes.md; NOTES=/tmp/notes.md; }
+          echo "TAG=$TAG" >> "$GITHUB_ENV"; echo "NOTES=$NOTES" >> "$GITHUB_ENV"
+          [ "$TAG" = "$DERNIERE" ] && echo "LATEST=true" >> "$GITHUB_ENV" || echo "LATEST=false" >> "$GITHUB_ENV"
+          echo "Fabrication de $NOM $TAG (dernière version : $DERNIERE)"
+      - name: Release (créée tout de suite)
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$NOM $TAG pour Debian 13" --notes-file "$NOTES" --latest=$LATEST
+          else
+            gh release create "$TAG" --title "$NOM $TAG pour Debian 13" --notes-file "$NOTES" --verify-tag --latest=$LATEST
+          fi
       - name: Outils
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xorriso cpio gzip curl zip pandoc weasyprint fonts-dejavu-core
-      - name: Documentation et téléchargements
-        run: bash scripts/construire-telechargements.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xorriso cpio gzip curl zip pandoc fonts-dejavu-core >/dev/null
+          sudo apt-get install -y -qq weasyprint >/dev/null || echo "weasyprint indisponible : pas de PDF"
+      - name: Application, documentation, kit ISO
+        continue-on-error: true
+        run: |
+          bash scripts/construire-telechargements.sh
+          F=$(ls dist/telechargements/*.zip dist/telechargements/SHA256SUMS telechargements/*.zip telechargements/SHA256SUMS 2>/dev/null || true)
+          [ -n "$F" ] && gh release upload "$TAG" $F --clobber
       - name: ISO Debian 13 officielle (vérifiée)
         run: |
-          BASE=https://cdimage.debian.org/debian-cd/current/amd64/iso-cd
-          curl -fsSL --retry 3 -o SHA256SUMS $BASE/SHA256SUMS
-          ISO=$(awk '/debian-13\.[0-9.]+-amd64-netinst\.iso$/ && !/edu|mac/ {print $2; exit}' SHA256SUMS)
-          [ -n "$ISO" ] || { echo "netinst Debian 13 introuvable"; exit 1; }
-          curl -fsSL --retry 3 -o "$ISO" "$BASE/$ISO"
-          grep " $ISO\$" SHA256SUMS | sha256sum -c -
-          echo "ISO=$ISO" >> "$GITHUB_ENV"
+          for BASE in https://cdimage.debian.org/debian-cd/current/amd64/iso-cd https://cdimage.debian.org/mirror/cdimage/release/current/amd64/iso-cd; do
+            curl -fsSL --retry 5 --retry-delay 10 -o SHA256SUMS "$BASE/SHA256SUMS" || continue
+            ISO=$(awk '/debian-13\.[0-9.]+-amd64-netinst\.iso$/ && !/edu|mac/ {print $2; exit}' SHA256SUMS)
+            [ -n "$ISO" ] || continue
+            curl -fSL --retry 5 --retry-delay 10 -o "$ISO" "$BASE/$ISO" && grep " $ISO\$" SHA256SUMS | sha256sum -c - && { echo "ISO=$ISO" >> "$GITHUB_ENV"; exit 0; }
+          done
+          echo "Impossible de télécharger la netinst Debian 13"; exit 1
       - name: Construction de l'ISO
         run: bash iso/construire-iso.sh "$ISO"
-      - name: Journal
+      - name: Ajout de l'ISO à la Release
+        run: |
+          for i in 1 2 3; do gh release upload "$TAG" dist/*.iso dist/*.iso.sha256 --clobber && exit 0; sleep 20; done; exit 1
+      - name: Journal de construction
         if: always()
         run: tail -n 80 dist/*.log 2>/dev/null || true
-      - name: Artefacts (30 jours)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mcie-dedicated-server-vol-1
-          path: |
-            dist/*.iso
-            dist/*.iso.sha256
-            dist/telechargements/*
-          compression-level: 0
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          name: "MCIE Dedicated Server Volume 1 ${{ github.ref_name }} pour Debian 13"
-          body_path: docs/RELEASE.md
-          make_latest: true
-          files: |
-            dist/*.iso
-            dist/*.iso.sha256
-            dist/telechargements/*.zip
-            dist/telechargements/SHA256SUMS
+      - name: En cas d'échec, le signaler dans la Release
+        if: failure()
+        run: |
+          { cat "$NOTES"; printf '\n\n> ⚠️ L'\''ISO n'\''a pas pu être fabriquée automatiquement pour cette version. Relancez : onglet **Actions › Release › Run workflow** (version %s).\n' "$TAG"; } > /tmp/notes-echec.md
+          gh release edit "$TAG" --notes-file /tmp/notes-echec.md || true

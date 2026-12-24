@@ -1,14 +1,14 @@
-## MCIE Dedicated Server Volume 1 2.0.0 pour Debian 13
+## MCIE Dedicated Server Volume 1 2.0.1 pour Debian 13
 
-**Nouveau en 2.0.0** : dépôt simplifié ; la documentation (HTML et PDF), les zips et l'ISO sont fabriqués automatiquement pour cette Release ; publication corrigée (chaque projet dans son dépôt). Cette version reprend tous les correctifs précédents, listés ci-dessous. Les anciennes versions restent disponibles dans les Releases.
+**Nouveau en 2.0.1** : la Release est créée tout de suite avec l'application, la documentation et le kit ISO ; l'ISO y est ajoutée dès qu'elle est prête (20 à 30 minutes). L'ISO des anciennes versions peut être fabriquée depuis l'onglet Actions › Release › Run workflow. Cette version reprend tous les correctifs précédents, listés ci-dessous. Les anciennes versions restent disponibles dans les Releases.
 
 | Fichier | Contenu |
 |---|---|
-| 💿 `mcie-dedicated-server-vol-1-2.0.0-debian13-amd64.iso` | **ISO d'installation** : Debian 13 + la solution |
-| `mcie-dedicated-server-vol-1-2.0.0-debian13-amd64.iso.sha256` | somme de contrôle de l'ISO |
-| 📦 `mcie-dedicated-server-vol-1-2.0.0-debian13.zip` | l'application pour une Debian 13 existante |
-| 📘 `mcie-dedicated-server-vol-1-2.0.0-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
-| 🧰 `mcie-dedicated-server-vol-1-iso-kit-2.0.0-debian13.zip` | le kit pour construire l'ISO |
+| 💿 `mcie-dedicated-server-vol-1-2.0.1-debian13-amd64.iso` | **ISO d'installation** : Debian 13 + la solution |
+| `mcie-dedicated-server-vol-1-2.0.1-debian13-amd64.iso.sha256` | somme de contrôle de l'ISO |
+| 📦 `mcie-dedicated-server-vol-1-2.0.1-debian13.zip` | l'application pour une Debian 13 existante |
+| 📘 `mcie-dedicated-server-vol-1-2.0.1-debian13-documentation-pdf-html.zip` | le guide en HTML et PDF |
+| 🧰 `mcie-dedicated-server-vol-1-iso-kit-2.0.1-debian13.zip` | le kit pour construire l'ISO |
 | `SHA256SUMS` | sommes de contrôle des zips |
 
 **Installation :** copiez l'ISO sur une clé USB (Rufus en mode DD ou `dd`), démarrez dessus et suivez les écrans. Puis le **portail** `http://IP:6090` (puis les panneaux 9090, 8090, 7090).
@@ -18,6 +18,12 @@
 **Joueurs :** ARK : PC Steam et Epic · 7 Days to Die : PC Steam (PS5/Xbox Series en cross-play, 8 max.) · GTA RP : PC avec GTA V + FiveM.
 
 ### Correctifs inclus (toutes versions)
+
+#### Version 2.0.1
+- Release : elle est créée dès l'envoi de l'étiquette (texte, application, documentation, kit ISO), puis l'ISO y est ajoutée quand elle est prête (20 à 30 minutes). Avant, la Release n'apparaissait qu'à la toute fin, et pas du tout si l'ISO échouait.
+- ISO des anciennes versions : Actions › Release › Run workflow, avec la version voulue (ex. v1.0.7), fabrique l'ISO de n'importe quelle version et l'ajoute à sa Release. Sans version indiquée : la plus récente.
+- Fabrication de l'ISO plus fiable : téléchargement de la netinst Debian 13 avec deux adresses et des reprises, envoi de l'ISO avec trois essais ; en cas d'échec, la Release l'indique avec la marche à suivre.
+- Serveurs inclus : MCIE ARK Server Manager 2.0.1, MCIE 7D2D Manager 2.0.1, MCIE GTA RP Manager 2.0.1.
 
 #### Version 2.0.0
 - Dépôt simplifié : moins de fichiers (README unique, plus de doublons .txt ni de zips dans le dépôt) ; la documentation HTML/PDF, les zips et l'ISO sont fabriqués par GitHub Actions (workflow unique « Release ») et joints à la Release. Les anciennes versions restent disponibles : historique, étiquettes v1.x et Releases conservés.

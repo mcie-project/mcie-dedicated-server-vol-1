@@ -693,7 +693,7 @@ async function load(){
   }catch(e){
     online=false;
     $('#srvPill').textContent='Mode hors ligne'; $('#srvPill').className='pill';
-    $('#verInfo').textContent='MCIE ARK Server Manager 2.0.0 — hors ligne';
+    $('#verInfo').textContent='MCIE ARK Server Manager 2.0.1 — hors ligne';
     if(location.protocol.startsWith('http')) toast('Impossible de joindre l\'API : '+e.message,'err');
   }
   render(); setDirty(false); refreshStatus();
